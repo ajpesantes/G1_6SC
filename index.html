@@ -1,0 +1,1520 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Laboratorio de Ingeniería Económica · Grupo 1</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Kalam:wght@400;700&display=swap">
+<style>
+/* Layout: cuaderno claro para leer + una banda de pizarra verde para practicar; columna central de 1100px con secciones apiladas */
+:root{
+  --bg:#f5f6f1; --surface:#ffffff; --ink:#1c2b29; --muted:#5a6a66; --line:#d7ddd6;
+  --accent:#0f6e64; --accent-ink:#ffffff; --accent-soft:#e1eeea;
+  --warm:#b4561f; --warm-soft:#f6e6da; --ok:#2f7d3a; --bad:#b0362f;
+  --board:#1f3b33; --board-2:#28493f; --board-line:#3c6357; --chalk:#f0f3ea; --chalk-dim:#b8c9bd; --chalk-yellow:#f2d67a; --chalk-pink:#f3a99a;
+  --f-display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --f-body:"Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --f-num:"JetBrains Mono", ui-monospace, Consolas, monospace;
+  --f-chalk:"Kalam", "Comic Sans MS", cursive;
+  --r:10px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f1514; --surface:#162120; --ink:#e4ebe8; --muted:#98a9a5; --line:#2a3836;
+  --accent:#4cc2b0; --accent-ink:#0b1514; --accent-soft:#17322e; --warm:#f0955a; --warm-soft:#3a2518; --ok:#6fcf7c; --bad:#f08a80;
+  --board:#16302a; --board-2:#1e3d35; --board-line:#33584d; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1514; --surface:#162120; --ink:#e4ebe8; --muted:#98a9a5; --line:#2a3836;
+  --accent:#4cc2b0; --accent-ink:#0b1514; --accent-soft:#17322e; --warm:#f0955a; --warm-soft:#3a2518; --ok:#6fcf7c; --bad:#f08a80;
+  --board:#16302a; --board-2:#1e3d35; --board-line:#33584d; color-scheme:dark}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.6}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
+.wrap{max-width:1100px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--f-display);line-height:1.15;text-wrap:balance;margin:0}
+h2{font-size:clamp(1.7rem,3.2vw,2.3rem);font-weight:800;letter-spacing:-.01em}
+h3{font-size:1.2rem;font-weight:700}
+p{margin:0}
+.num{font-family:var(--f-num);font-variant-numeric:tabular-nums}
+.eyebrow{font-family:var(--f-num);font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);font-weight:600}
+a{color:var(--accent)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+
+/* nav */
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--surface);border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;align-items:center;gap:20px;padding-block:10px}
+.brand{font-family:var(--f-display);font-weight:800;font-size:1.05rem;white-space:nowrap;color:var(--ink);text-decoration:none;display:flex;align-items:center;gap:8px}
+.brand .dot{width:22px;height:22px;border-radius:6px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-family:var(--f-num);font-size:.8rem}
+nav.links{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;min-width:0}
+nav.links::-webkit-scrollbar{display:none}
+nav.links a{color:var(--muted);text-decoration:none;font-size:.92rem;padding:6px 10px;border-radius:6px;white-space:nowrap}
+nav.links a:hover{background:var(--accent-soft);color:var(--ink)}
+
+section{padding-block:64px;scroll-margin-top:56px}
+.sec-head{display:grid;gap:10px;margin-bottom:32px;max-width:700px}
+.sec-head p{color:var(--muted)}
+
+/* hero */
+.hero{padding-block:56px 40px}
+.hero-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center}
+.hero h1{font-size:clamp(2.2rem,5vw,3.6rem);font-weight:800;letter-spacing:-.02em}
+.hero h1 em{font-style:normal;color:var(--warm)}
+.hero .lead{font-size:1.15rem;color:var(--muted);margin-top:16px;max-width:52ch}
+.hero .cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}
+.btn{font:inherit;font-weight:700;font-size:.95rem;border-radius:8px;padding:10px 16px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.duel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px;display:grid;gap:14px}
+.duel .q{font-size:.95rem;color:var(--muted)}
+.duel .row{display:grid;grid-template-columns:110px 1fr auto;gap:12px;align-items:center}
+.duel .lbl{font-weight:700;font-size:.9rem}
+.bar{height:14px;border-radius:7px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:7px;transition:width .5s ease}
+.duel input[type=range]{width:100%}
+.duel .yrs{display:flex;justify-content:space-between;font-size:.85rem;color:var(--muted)}
+
+/* conceptos */
+.terms{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:32px}
+.term{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;display:grid;gap:6px;align-content:start}
+.term .sym{font-family:var(--f-num);font-size:1.6rem;font-weight:600;color:var(--accent)}
+.term b{font-family:var(--f-display)}
+.term p{font-size:.92rem;color:var(--muted)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.kind{border-radius:14px;padding:24px;display:grid;gap:14px;align-content:start;border:1px solid var(--line);background:var(--surface)}
+.kind.s{border-top:4px solid var(--accent)}
+.kind.c{border-top:4px solid var(--warm)}
+.formula{font-family:var(--f-num);font-size:1.05rem;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px 14px;overflow-x:auto;white-space:nowrap}
+.formula sup{font-size:.7em}
+.kind ul{margin:0;padding-left:20px;display:grid;gap:4px}
+.tbl-wrap{overflow-x:auto;margin-top:28px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:.95rem}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:var(--f-display);font-size:.88rem;background:var(--accent-soft)}
+tr:last-child td{border-bottom:0}
+.note{font-size:.92rem;color:var(--muted);margin-top:14px}
+
+/* ejemplos */
+.ex-tabs{display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap}
+.tab{font:inherit;font-weight:700;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--muted);cursor:pointer}
+.tab[aria-selected="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.ex-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.ex{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:20px;display:grid;gap:12px;grid-template-rows:auto auto 1fr auto}
+.ex .tag{font-family:var(--f-num);font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.ex p.stmt{font-size:.98rem}
+.ex ol{margin:0;padding-left:20px;font-size:.92rem;display:grid;gap:6px;color:var(--ink)}
+.ex ol li span{font-family:var(--f-num);font-size:.86rem}
+.ex .ans{font-weight:700;background:var(--accent-soft);border-radius:8px;padding:8px 12px;font-size:.95rem}
+.ex.comp .ans{background:var(--warm-soft)}
+
+/* pizarra */
+.boardband{background:var(--board);color:var(--chalk);padding-block:64px;background-image:radial-gradient(circle at 20% 10%,rgba(255,255,255,.05),transparent 40%),radial-gradient(circle at 80% 90%,rgba(255,255,255,.04),transparent 45%)}
+.boardband .eyebrow{color:var(--chalk-yellow)}
+.boardband .sec-head p{color:var(--chalk-dim)}
+.boardband h2{color:var(--chalk)}
+.board > *,.cmp > *{min-width:0}
+.board{display:grid;grid-template-columns:340px 1fr;gap:24px;align-items:start}
+.panel{background:var(--board-2);border:1px solid var(--board-line);border-radius:14px;padding:20px;display:grid;gap:16px}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--board);border-radius:8px;padding:4px;gap:4px}
+.seg.five{grid-template-columns:repeat(5,1fr)}
+.seg button{font:inherit;font-weight:700;font-size:.9rem;border:0;border-radius:6px;padding:8px 6px;background:transparent;color:var(--chalk-dim);cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--chalk);color:var(--board)}
+.field{display:grid;gap:6px}
+.field label,.flabel{font-size:.85rem;color:var(--chalk-dim);font-weight:700}
+.inrow{display:flex;gap:8px}
+.inrow > *{min-width:0}
+.panel input[type=number],.panel select{font-family:var(--f-num);font-size:1rem;width:100%;padding:9px 10px;border-radius:8px;border:1px solid var(--board-line);background:var(--board);color:var(--chalk);color-scheme:dark}
+.panel select{width:auto;flex:0 0 auto}
+.panel input:focus{outline:2px solid var(--chalk-yellow);outline-offset:1px}
+.panel .hint{font-size:.8rem;color:var(--chalk-dim)}
+.err{color:var(--chalk-pink);font-size:.9rem;font-weight:700}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap}
+.chalkbtn{font:inherit;font-size:.85rem;font-weight:700;padding:7px 12px;border-radius:7px;border:1px dashed var(--chalk-dim);background:transparent;color:var(--chalk);cursor:pointer}
+.chalkbtn:hover{border-style:solid}
+.slate{min-width:0;display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+.result{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+.rcell{border:1px solid var(--board-line);border-radius:10px;padding:12px 14px}
+.rcell .k{font-size:.78rem;color:var(--chalk-dim);font-weight:700;text-transform:uppercase;letter-spacing:.08em}
+.rcell .v{font-family:var(--f-num);font-size:1.3rem;font-weight:600}
+.rcell.goal{border-color:var(--chalk-yellow);background:rgba(242,214,122,.08)}
+.rcell.goal .v{color:var(--chalk-yellow)}
+.steps{border:1px solid var(--board-line);border-radius:12px;padding:18px 20px;display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+#bSteps{grid-template-columns:minmax(0,1fr)}
+.steps h3{font-family:var(--f-chalk);font-weight:700;font-size:1.4rem;color:var(--chalk)}
+.step{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;align-items:start}
+.step .n{font-family:var(--f-chalk);font-size:1.15rem;color:var(--chalk-yellow);line-height:1.4}
+.step .t{font-size:.92rem;color:var(--chalk-dim)}
+.step .m{font-family:var(--f-num);font-size:1rem;overflow-x:auto;white-space:nowrap;padding-block:2px}
+.step .m b{color:var(--chalk-yellow);font-weight:600}
+.step .m sup{font-size:.7em}
+.ttable{overflow-x:auto;border:1px solid var(--board-line);border-radius:12px;max-height:360px}
+.ttable table{font-family:var(--f-num);font-size:.85rem;font-variant-numeric:tabular-nums}
+.ttable th{background:var(--board-2);color:var(--chalk);position:sticky;top:0;font-family:var(--f-body)}
+.ttable td,.ttable th{border-color:var(--board-line);text-align:right;white-space:nowrap}
+.ttable td:first-child,.ttable th:first-child{text-align:left}
+.ttable tr.last td{color:var(--chalk-yellow);font-weight:600}
+.slate .cap{font-size:.85rem;color:var(--chalk-dim)}
+
+/* comparador */
+.cmp{display:grid;grid-template-columns:300px 1fr;gap:24px;align-items:start}
+.cmp .ctrls{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:20px;display:grid;gap:16px}
+.sl{display:grid;gap:4px}
+.sl .top{display:flex;justify-content:space-between;font-size:.9rem;font-weight:700}
+.sl .top span{font-family:var(--f-num);color:var(--accent)}
+.sl input[type=range]{width:100%;accent-color:var(--accent)}
+.cmp select{font:inherit;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+.chartbox{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;min-width:0}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:.9rem;margin-bottom:8px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:14px;height:4px;border-radius:2px;display:inline-block}
+canvas{width:100%;height:320px;display:block}
+.cmp-sum{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
+.cmp-sum div{border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.cmp-sum .k{font-size:.78rem;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+.cmp-sum .v{font-family:var(--f-num);font-size:1.15rem;font-weight:600}
+
+/* quiz */
+.quiz{display:grid;gap:16px;max-width:800px}
+.qcard{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:20px;display:grid;gap:12px}
+.qcard .qt{font-weight:700}
+.opts{display:grid;gap:8px}
+.opt{font:inherit;text-align:left;padding:10px 14px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,transparent)}
+.opt.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,transparent)}
+.opt:disabled{cursor:default}
+.fb{font-size:.92rem}
+.fb.ok{color:var(--ok)} .fb.no{color:var(--bad)}
+.score{display:flex;align-items:center;gap:14px;flex-wrap:wrap;font-weight:700}
+
+footer{border-top:1px solid var(--line);padding-block:28px;color:var(--muted);font-size:.9rem}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+
+@media (max-width:900px){
+  .hero-grid > *,.two > *,.board > *,.cmp > *{min-width:0}
+  .hero-grid,.two,.board,.cmp{grid-template-columns:1fr}
+  .terms{grid-template-columns:repeat(2,1fr)}
+  .ex-grid{grid-template-columns:1fr}
+}
+@media (max-width:520px){
+  body{font-size:16px}
+  section,.boardband{padding-block:44px}
+  .terms{grid-template-columns:1fr}
+  .duel .row{grid-template-columns:80px 1fr;}
+  .duel .row .num{grid-column:1/-1;justify-self:end}
+  .cmp-sum{grid-template-columns:1fr}
+  .brand span.full{display:none}
+}
+
+[hidden]{display:none!important}
+.rowsed td:first-child{width:92px}
+.rowsed select,.rowsed input{font-size:.88rem!important;padding:7px 6px!important}
+/* mapa de temas */
+.units{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.unit{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px;display:grid;gap:8px;align-content:start}
+.unit h3{font-size:1.05rem}
+.unit ul{margin:0;padding-left:18px;display:grid;gap:4px;font-size:.95rem}
+.unit .u{font-family:var(--f-num);font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--warm);font-weight:600}
+
+/* secciones alternas */
+section.alt{background:var(--surface);border-block:1px solid var(--line)}
+section.alt .lpanel,section.alt .lsteps,section.alt .lres > div,section.alt .kind,section.alt .tbl-wrap,section.alt .tl,section.alt .term{background:var(--bg)}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-top:20px}
+.fgrid .kind{padding:18px;gap:10px}
+.fgrid .formula{font-size:.95rem;white-space:normal}
+
+/* ejercicio propuesto + laboratorio */
+.prop{background:var(--accent-soft);border-left:4px solid var(--accent);border-radius:8px;padding:14px 18px;margin:28px 0 20px;max-width:900px}
+.lab{display:grid;grid-template-columns:330px minmax(0,1fr);gap:24px;align-items:start}
+.lab > *{min-width:0}
+.lpanel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:20px;display:grid;gap:14px}
+.lpanel .field label,.lpanel .flabel{font-size:.85rem;font-weight:700;color:var(--muted)}
+.lpanel input[type=number],.lpanel select{font-family:var(--f-num);font-size:1rem;width:100%;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+section.alt .lpanel input[type=number],section.alt .lpanel select{background:var(--surface)}
+.lpanel .inrow select{width:auto;flex:0 0 auto}
+.lpanel .hint{font-size:.8rem;color:var(--muted)}
+.lpanel .err{color:var(--bad)}
+.lseg{display:flex;flex-wrap:wrap;gap:4px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:4px}
+section.alt .lseg{background:var(--surface)}
+.lseg button{flex:1 1 auto;font:inherit;font-size:.85rem;font-weight:700;border:0;border-radius:6px;padding:7px 8px;background:transparent;color:var(--muted);cursor:pointer}
+.lseg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.lseg button:disabled{opacity:.35;cursor:not-allowed}
+.lout{display:grid;gap:16px;min-width:0}
+.lres{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.lres > div{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--surface)}
+.lres .k{font-size:.75rem;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+.lres .v{font-family:var(--f-num);font-size:1.15rem;font-weight:600}
+.lres .goal{border-color:var(--warm);background:var(--warm-soft)!important}
+.lres .goal .v{color:var(--warm)}
+.lsteps{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 18px;display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.lsteps h3{font-family:var(--f-chalk);font-size:1.35rem}
+.lsteps .lst{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.lsteps .step .n{color:var(--warm)}
+.lsteps .step .t{color:var(--muted)}
+.lsteps .step .m{white-space:normal;overflow-wrap:anywhere}
+.lsteps .step .m b{color:var(--warm);font-weight:600}
+.scroll{max-height:360px;overflow:auto}
+.scroll th{position:sticky;top:0}
+.tbl-wrap td.num,.tbl-wrap th.num{text-align:right;white-space:nowrap}
+.tbl-wrap tr.hl td{background:var(--warm-soft);font-weight:700}
+.tbl-wrap tr.tot td{font-weight:700;border-top:2px solid var(--line)}
+.lab .tbl-wrap{margin-top:0}
+.cap2{font-size:.88rem;color:var(--muted);margin:0 0 8px}
+.tl{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.tl .legend{margin:0 0 4px}
+.rowsed{width:100%;border-collapse:collapse}
+.rowsed td{padding:4px 3px;border:0}
+.rowsed th{padding:2px 3px;font-size:.78rem;background:none;color:var(--muted);border:0}
+.rowsed select{width:100%!important}
+.xbtn{font:inherit;font-weight:700;border:1px solid var(--line);background:transparent;color:var(--bad);border-radius:6px;width:32px;height:36px;cursor:pointer}
+.lbtn{font:inherit;font-size:.85rem;font-weight:700;padding:7px 12px;border-radius:7px;border:1px dashed var(--muted);background:transparent;color:var(--ink);cursor:pointer}
+.lbtn:hover{border-style:solid;border-color:var(--accent)}
+
+/* autores y fuentes */
+.authors{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:28px}
+.author{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.author b{font-family:var(--f-display);display:block}
+.author span{font-size:.88rem;color:var(--muted)}
+.refs{margin:0;padding-left:22px;display:grid;gap:8px;max-width:900px}
+
+@media (max-width:900px){
+  .lab{grid-template-columns:1fr}
+  .units{grid-template-columns:repeat(2,1fr)}
+}
+@media (max-width:520px){
+  .units{grid-template-columns:1fr}
+}
+</style>
+</head><body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#inicio"><span class="dot">%</span><span class="full">Lab. Ingeniería Económica</span></a>
+    <nav class="links" aria-label="Secciones">
+      <a href="#conceptos">Conceptos</a>
+      <a href="#ejemplos">Ejemplos</a>
+      <a href="#pizarra">Pizarra</a>
+      <a href="#comparador">Comparador</a>
+      <a href="#descuento">Descuento</a>
+      <a href="#ecuaciones">Ecuaciones de valor</a>
+      <a href="#tasas">Tasas</a>
+      <a href="#anualidades">Anualidades</a>
+      <a href="#gradientes">Gradientes</a>
+      <a href="#autoevaluacion">Autoevaluación</a>
+      <a href="#fuentes">Fuentes</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section class="hero" id="inicio">
+  <div class="wrap hero-grid">
+    <div>
+      <p class="eyebrow">Ingeniería Económica · Valor del dinero en el tiempo</p>
+      <h1>El mismo dinero, la misma tasa. <em>Resultados muy distintos.</em></h1>
+      <p class="lead">Aquí repasas los temas del primer parcial: interés simple y compuesto, descuento, ecuaciones de valor, tasas, anualidades y gradientes. En cada tema lees los conceptos, ves las fórmulas y cambias los datos de los ejercicios para ver cómo se mueve el resultado.</p>
+      <div class="cta">
+        <a class="btn primary" href="#pizarra">Ir a la pizarra</a>
+        <a class="btn" href="#conceptos">Empezar por los conceptos</a>
+      </div>
+    </div>
+    <div class="duel" aria-live="polite">
+      <p class="q">Si depositas <b class="num">$1.000</b> al <b class="num">10 % anual</b>, ¿cuánto tienes después de <b class="num" id="hYearsTxt">30 años</b>?</p>
+      <div class="row"><span class="lbl">Simple</span><div class="bar"><i id="hBarS" style="background:var(--accent)"></i></div><span class="num" id="hS"></span></div>
+      <div class="row"><span class="lbl">Compuesto</span><div class="bar"><i id="hBarC" style="background:var(--warm)"></i></div><span class="num" id="hC"></span></div>
+      <label for="hYears" class="q">Mueve el tiempo:</label>
+      <input type="range" id="hYears" min="1" max="40" value="30">
+      <div class="yrs"><span>1 año</span><span>40 años</span></div>
+    </div>
+  </div>
+</section>
+
+
+<section id="temas" style="padding-top:8px">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow">Mapa de temas · Primer parcial</p>
+      <h2>¿Qué encuentras en esta página?</h2>
+      <p>Cada tema tiene conceptos, fórmulas y al menos un ejercicio donde puedes cambiar los datos y el resultado se recalcula solo, con el procedimiento completo.</p>
+    </div>
+    <div class="units">
+      <div class="unit"><p class="u">Tema 1</p><h3>Interés simple</h3><ul>
+        <li><a href="#conceptos">Conceptos y fórmulas</a></li>
+        <li><a href="#ejemplos">Ejemplos resueltos</a></li>
+        <li><a href="#pizarra">Pizarra interactiva</a></li>
+        <li><a href="#descuento">Descuento simple</a></li>
+        <li><a href="#ecuaciones">Diagrama de tiempo, ecuaciones equivalentes y de valor</a></li></ul></div>
+      <div class="unit"><p class="u">Tema 2</p><h3>Interés compuesto</h3><ul>
+        <li><a href="#conceptos">Conceptos y capitalización</a></li>
+        <li><a href="#comparador">Comparador simple vs. compuesto</a></li>
+        <li><a href="#tasas">Tasas nominal, efectiva y equivalentes</a></li>
+        <li><a href="#ecuaciones">Ecuaciones de valor equivalentes</a></li></ul></div>
+      <div class="unit"><p class="u">Tema 3</p><h3>Anualidades</h3><ul>
+        <li><a href="#anualidades">Tipos de anualidades</a></li>
+        <li><a href="#anualidades">Vencidas, anticipadas, diferidas y perpetuas</a></li></ul></div>
+      <div class="unit"><p class="u">Tema 4</p><h3>Gradientes</h3><ul>
+        <li><a href="#gradientes">Tipos de gradientes</a></li>
+        <li><a href="#gradientes">Aritmético y geométrico, finitos e infinitos</a></li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section id="conceptos" style="background:var(--surface);border-block:1px solid var(--line)">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow">1 · Conceptos</p>
+      <h2>Lo que necesitas saber antes de calcular</h2>
+      <p>El interés es lo que se paga por usar dinero ajeno, o lo que se gana por prestarlo o ahorrarlo. Para calcularlo siempre usamos estos cinco elementos.</p>
+    </div>
+    <div class="terms">
+      <div class="term"><span class="sym">P</span><b>Capital</b><p>Dinero inicial que se presta, se invierte o se ahorra. También se llama valor presente.</p></div>
+      <div class="term"><span class="sym">i</span><b>Tasa de interés</b><p>Porcentaje que se cobra o se gana por período. En las fórmulas se usa en decimal: 12 % = 0,12.</p></div>
+      <div class="term"><span class="sym">n</span><b>Tiempo</b><p>Duración de la operación. Debe estar en la misma unidad que la tasa (si la tasa es anual, n va en años).</p></div>
+      <div class="term"><span class="sym">I</span><b>Interés</b><p>La ganancia o el costo en dinero. Es la diferencia entre lo que se tiene al final y lo que se puso al inicio.</p></div>
+      <div class="term"><span class="sym">F</span><b>Monto</b><p>Capital más interés. También se llama valor futuro: F = P + I.</p></div>
+    </div>
+
+    <div class="two">
+      <article class="kind s">
+        <p class="eyebrow">Interés simple</p>
+        <h3>Los intereses se calculan siempre sobre el capital inicial</h3>
+        <p>Cada período se gana exactamente lo mismo, porque el interés no se suma al capital para seguir generando más. El dinero crece en línea recta.</p>
+        <div class="formula">I = P · i · n</div>
+        <div class="formula">F = P · (1 + i · n)</div>
+        <ul>
+          <li>Se usa en préstamos de corto plazo, pagarés y descuentos comerciales.</li>
+          <li>Ejemplo rápido: $1.000 al 10 % anual gana $100 cada año, sin importar cuántos años pasen.</li>
+        </ul>
+      </article>
+      <article class="kind c">
+        <p class="eyebrow" style="color:var(--warm)">Interés compuesto</p>
+        <h3>Los intereses ganados se suman al capital y también generan intereses</h3>
+        <p>Es el famoso "interés sobre interés". Cada período el saldo es mayor, así que el interés también crece. El dinero crece en forma de curva.</p>
+        <div class="formula">F = P · (1 + i)<sup>n</sup></div>
+        <div class="formula">F = P · (1 + i/m)<sup>m·n</sup> &nbsp;<span style="color:var(--muted)">con capitalización</span></div>
+        <ul>
+          <li>Se usa en pólizas a plazo fijo, cuentas de ahorro, créditos bancarios y deudas de tarjetas.</li>
+          <li><b>m</b> es el número de veces que se capitaliza en un año (mensual = 12, trimestral = 4).</li>
+        </ul>
+      </article>
+    </div>
+
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Aspecto</th><th>Interés simple</th><th>Interés compuesto</th></tr></thead>
+        <tbody>
+          <tr><td>Base del cálculo</td><td>Siempre el capital inicial</td><td>El saldo acumulado de cada período</td></tr>
+          <tr><td>Interés por período</td><td>Constante</td><td>Aumenta cada período</td></tr>
+          <tr><td>Forma del crecimiento</td><td>Línea recta (lineal)</td><td>Curva (exponencial)</td></tr>
+          <tr><td>Uso típico</td><td>Operaciones de corto plazo</td><td>Inversiones y créditos de mediano y largo plazo</td></tr>
+          <tr><td>¿Quién gana más con el tiempo?</td><td>Gana menos</td><td>Gana más, y la diferencia crece con los años</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Capitalización</th><th>Anual</th><th>Semestral</th><th>Trimestral</th><th>Bimestral</th><th>Mensual</th><th>Diaria</th></tr></thead>
+        <tbody><tr><td><b>m</b> (veces por año)</td><td class="num">1</td><td class="num">2</td><td class="num">4</td><td class="num">6</td><td class="num">12</td><td class="num">360</td></tr></tbody>
+      </table>
+    </div>
+    <p class="note">En este sitio se usa el año comercial de 360 días y meses de 30 días, que es lo habitual en los ejercicios de clase.</p>
+  </div>
+</section>
+
+<section id="ejemplos">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow">2 · Ejemplos resueltos</p>
+      <h2>Casos del día a día, resueltos paso a paso</h2>
+      <p>Cada ejemplo se puede abrir en la pizarra para cambiar los valores y ver qué pasa.</p>
+    </div>
+    <div class="ex-tabs" role="tablist">
+      <button class="tab" role="tab" aria-selected="true" data-k="simple" id="tabS">Interés simple</button>
+      <button class="tab" role="tab" aria-selected="false" data-k="compuesto" id="tabC">Interés compuesto</button>
+    </div>
+    <div class="ex-grid" id="exGrid"></div>
+  </div>
+</section>
+
+<section class="boardband" id="pizarra">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow">3 · Pizarra interactiva</p>
+      <h2>Cambia los valores y mira el cálculo completo</h2>
+      <p>Elige el tipo de interés y qué quieres calcular. La pizarra arma el procedimiento, el resultado y la tabla período por período.</p>
+    </div>
+    <div class="board">
+      <form class="panel" id="bForm" novalidate>
+        <div class="field"><span class="flabel">Tipo de interés</span>
+          <div class="seg" id="segMode">
+            <button type="button" data-v="simple" aria-pressed="true">Simple</button>
+            <button type="button" data-v="compuesto" aria-pressed="false">Compuesto</button>
+          </div>
+        </div>
+        <div class="field"><span class="flabel">¿Qué quieres calcular?</span>
+          <div class="seg five" id="segTarget">
+            <button type="button" data-v="F" aria-pressed="true" title="Monto final">F</button>
+            <button type="button" data-v="I" aria-pressed="false" title="Interés">I</button>
+            <button type="button" data-v="P" aria-pressed="false" title="Capital">P</button>
+            <button type="button" data-v="i" aria-pressed="false" title="Tasa">i</button>
+            <button type="button" data-v="n" aria-pressed="false" title="Tiempo">n</button>
+          </div>
+          <span class="hint" id="targetHint"></span>
+        </div>
+        <div class="field" id="fP"><label for="inP">Capital (P) en $</label><input type="number" id="inP" min="0" step="any" value="1500"></div>
+        <div class="field" id="fF" hidden><label for="inF">Monto final (F) en $</label><input type="number" id="inF" min="0" step="any" value="2000"></div>
+        <div class="field" id="fR"><label for="inR">Tasa de interés anual (%)</label><input type="number" id="inR" min="0" step="any" value="12"></div>
+        <div class="field" id="fT"><label for="inT">Tiempo</label>
+          <div class="inrow"><input type="number" id="inT" min="0" step="any" value="8">
+            <select id="inU" aria-label="Unidad de tiempo"><option value="anios">años</option><option value="meses" selected>meses</option><option value="dias">días</option></select></div>
+        </div>
+        <div class="field" id="fUout" hidden><label for="inUout">Mostrar el tiempo en</label>
+          <select id="inUout" style="width:100%"><option value="anios">años</option><option value="meses">meses</option><option value="dias">días</option></select></div>
+        <div class="field" id="fM" hidden><label for="inM">Capitalización</label>
+          <select id="inM" style="width:100%"><option value="1">Anual (m = 1)</option><option value="2">Semestral (m = 2)</option><option value="4">Trimestral (m = 4)</option><option value="6">Bimestral (m = 6)</option><option value="12" selected>Mensual (m = 12)</option><option value="360">Diaria (m = 360)</option></select></div>
+        <p class="err" id="bErr" hidden></p>
+        <div class="btnrow">
+          <button type="button" class="chalkbtn" id="btnRand">Valores al azar</button>
+          <button type="button" class="chalkbtn" id="btnCmp">Ver en el comparador</button>
+        </div>
+      </form>
+      <div class="slate" aria-live="polite">
+        <div class="result" id="bResult"></div>
+        <div class="steps"><h3>Procedimiento</h3><div id="bSteps" style="display:grid;gap:14px"></div></div>
+        <div>
+          <p class="cap" id="tCap" style="margin-bottom:8px"></p>
+          <div class="ttable"><table><thead><tr><th>Período</th><th>Saldo inicial</th><th>Interés del período</th><th>Saldo final</th></tr></thead><tbody id="bTable"></tbody></table></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="comparador">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow">4 · Comparador</p>
+      <h2>Simple contra compuesto, en el mismo gráfico</h2>
+      <p>Con los mismos datos, la línea del interés simple sube recta y la del compuesto se curva hacia arriba. Mueve los controles y mira cómo se abre la diferencia.</p>
+    </div>
+    <div class="cmp">
+      <div class="ctrls">
+        <div class="sl"><div class="top"><label for="cP">Capital</label><span id="cPv"></span></div><input type="range" id="cP" min="100" max="20000" step="100" value="5000"></div>
+        <div class="sl"><div class="top"><label for="cR">Tasa anual</label><span id="cRv"></span></div><input type="range" id="cR" min="1" max="30" step="0.5" value="8"></div>
+        <div class="sl"><div class="top"><label for="cT">Años</label><span id="cTv"></span></div><input type="range" id="cT" min="1" max="40" step="1" value="15"></div>
+        <div class="sl"><label for="cM" style="font-weight:700;font-size:.9rem">Capitalización del compuesto</label>
+          <select id="cM"><option value="1">Anual</option><option value="2">Semestral</option><option value="4">Trimestral</option><option value="12" selected>Mensual</option><option value="360">Diaria</option></select></div>
+      </div>
+      <div class="chartbox">
+        <div class="legend"><span><i style="background:var(--accent)"></i>Interés simple</span><span><i style="background:var(--warm)"></i>Interés compuesto</span></div>
+        <canvas id="chart" aria-label="Gráfico del crecimiento del dinero con interés simple y compuesto" role="img"></canvas>
+        <div class="cmp-sum">
+          <div><p class="k">Monto con simple</p><p class="v" id="sumS" style="color:var(--accent)"></p></div>
+          <div><p class="k">Monto con compuesto</p><p class="v" id="sumC" style="color:var(--warm)"></p></div>
+          <div><p class="k">Diferencia</p><p class="v" id="sumD"></p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ===================== 5 · DESCUENTO SIMPLE ===================== -->
+<section id="descuento" class="alt">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow">5 · Interés simple · Descuento simple</p>
+      <h2>Descuento simple: cobrar hoy un documento que vence después</h2>
+      <p>Si alguien tiene un pagaré o una letra de cambio que vence en el futuro y necesita el dinero antes, puede descontarlo en un banco. El banco le entrega hoy un valor menor y se queda con la diferencia. Esa diferencia es el descuento.</p>
+    </div>
+    <div class="terms">
+      <div class="term"><span class="sym">M</span><b>Valor nominal</b><p>Lo que dice el documento: el valor que se paga en la fecha de vencimiento.</p></div>
+      <div class="term"><span class="sym">C</span><b>Valor efectivo</b><p>Lo que realmente se recibe hoy al descontar el documento (también valor actual o líquido).</p></div>
+      <div class="term"><span class="sym">D</span><b>Descuento</b><p>Diferencia entre el valor nominal y el valor efectivo: D = M − C.</p></div>
+      <div class="term"><span class="sym">d</span><b>Tasa de descuento</b><p>Porcentaje anual que cobra el banco, aplicado sobre el valor nominal.</p></div>
+      <div class="term"><span class="sym">t</span><b>Tiempo</b><p>Lo que falta para el vencimiento, en años (90 días = 90/360).</p></div>
+    </div>
+    <div class="two">
+      <article class="kind s">
+        <p class="eyebrow">Descuento comercial o bancario</p>
+        <h3>Se calcula sobre el valor nominal M</h3>
+        <div class="formula">D = M · d · t</div>
+        <div class="formula">C = M · (1 − d · t)</div>
+        <ul>
+          <li>Es el que usan los bancos. Como se calcula sobre M, el descuento sale más alto.</li>
+          <li>La tasa de interés que realmente se paga es mayor que d: <span class="num">i = d ÷ (1 − d · t)</span>.</li>
+        </ul>
+      </article>
+      <article class="kind c">
+        <p class="eyebrow" style="color:var(--warm)">Descuento racional, matemático o real</p>
+        <h3>Es el interés simple "al revés"</h3>
+        <div class="formula">C = M ÷ (1 + i · t)</div>
+        <div class="formula">D = M − C</div>
+        <ul>
+          <li>Se trae el valor nominal al presente con interés simple, así que el descuento se calcula sobre lo que realmente se entrega.</li>
+          <li>Con los mismos datos, el descuento racional siempre es menor que el comercial.</li>
+        </ul>
+      </article>
+    </div>
+    <p class="prop"><b>Ejercicio propuesto.</b> Una empresa tiene un pagaré de $5.000 que vence dentro de 90 días y lo descuenta hoy en un banco al 18 % anual. ¿Cuánto le descuentan y cuánto recibe? Compara el descuento comercial con el racional. <i>Puedes cambiar los datos en el panel.</i></p>
+    <div class="lab">
+      <form class="lpanel" id="dForm" novalidate>
+        <div class="field"><span class="flabel">Tipo de descuento</span>
+          <div class="lseg" id="segDesc"><button type="button" data-v="comercial" aria-pressed="true">Comercial</button><button type="button" data-v="racional" aria-pressed="false">Racional</button></div></div>
+        <div class="field"><label for="dM">Valor nominal M ($)</label><input type="number" id="dM" min="0" step="any"></div>
+        <div class="field"><label for="dR" id="dRlab">Tasa anual (%)</label><input type="number" id="dR" min="0" step="any"></div>
+        <div class="field"><label for="dT">Tiempo antes del vencimiento</label>
+          <div class="inrow"><input type="number" id="dT" min="0" step="any"><select id="dU" aria-label="Unidad"><option value="dias">días</option><option value="meses">meses</option><option value="anios">años</option></select></div>
+          <span class="hint">Se usa el año comercial: 360 días y meses de 30 días.</span></div>
+        <p class="err" id="dErr" hidden></p>
+        <div class="btnrow"><button type="button" class="lbtn" id="dReset">Restaurar ejercicio</button></div>
+      </form>
+      <div class="lout">
+        <div class="lres" id="dRes"></div>
+        <div class="lsteps"><h3>Procedimiento</h3><div class="lst" id="dSteps"></div></div>
+        <div class="tbl-wrap" id="dCmp"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 6 · DIAGRAMA DE TIEMPO Y ECUACIONES DE VALOR ===================== -->
+<section id="ecuaciones">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow">6 · Diagrama de tiempo · Ecuaciones equivalentes y de valor</p>
+      <h2>Cambiar unas deudas por otros pagos sin que nadie pierda</h2>
+      <p>A veces una persona tiene varias deudas con distintas fechas y quiere reemplazarlas por uno o más pagos en otras fechas. Para que el cambio sea justo, todo se lleva a una misma fecha usando la tasa de interés y se plantea una ecuación.</p>
+    </div>
+    <div class="terms">
+      <div class="term"><span class="sym">⟶</span><b>Diagrama de tiempo</b><p>Una línea con los períodos (meses, años). Arriba se ponen las deudas y abajo los pagos, cada uno en su fecha.</p></div>
+      <div class="term"><span class="sym">FF</span><b>Fecha focal</b><p>La fecha de comparación. Ahí se llevan todas las cantidades para poder sumarlas.</p></div>
+      <div class="term"><span class="sym">≡</span><b>Valores equivalentes</b><p>Dos cantidades en fechas distintas son equivalentes si, con la misma tasa, valen lo mismo en una misma fecha.</p></div>
+      <div class="term"><span class="sym">=</span><b>Ecuación de valor</b><p>En la fecha focal: suma de deudas = suma de pagos. De ahí se despeja el pago desconocido X.</p></div>
+      <div class="term"><span class="sym">X</span><b>Pago desconocido</b><p>El pago nuevo que reemplaza a las deudas originales.</p></div>
+    </div>
+    <div class="two">
+      <article class="kind s">
+        <p class="eyebrow">Con interés simple</p>
+        <h3>Ecuaciones equivalentes y de valor</h3>
+        <div class="formula">Llevar al futuro: V · (1 + i · t)</div>
+        <div class="formula">Traer al presente: V ÷ (1 + i · t)</div>
+        <ul>
+          <li>Σ deudas (en la FF) = Σ pagos (en la FF).</li>
+          <li>El resultado cambia un poco según la fecha focal que se elija, por eso el ejercicio siempre debe indicar cuál usar. Lo más común es tomar la fecha del pago.</li>
+        </ul>
+      </article>
+      <article class="kind c">
+        <p class="eyebrow" style="color:var(--warm)">Con interés compuesto</p>
+        <h3>Ecuaciones de valor equivalentes</h3>
+        <div class="formula">Llevar al futuro: V · (1 + i)<sup>n</sup></div>
+        <div class="formula">Traer al presente: V · (1 + i)<sup>−n</sup></div>
+        <ul>
+          <li>La ecuación es la misma: Σ deudas = Σ pagos en la fecha focal.</li>
+          <li>Aquí la fecha focal no cambia el resultado: se puede usar cualquiera y X da lo mismo.</li>
+        </ul>
+      </article>
+    </div>
+    <p class="prop"><b>Ejercicio propuesto.</b> Una persona debe $2.000 con vencimiento en 3 meses y $3.000 con vencimiento en 8 meses. Acuerda con su acreedor pagar todo con un solo pago en el mes 6, con una tasa del 15 % anual simple. Tomando como fecha focal el mes 6, ¿de cuánto es el pago? <i>Agrega o quita deudas, cambia la fecha focal o pasa a interés compuesto.</i></p>
+    <div class="lab">
+      <form class="lpanel" id="evForm" novalidate>
+        <div class="field"><span class="flabel">Tipo de interés</span>
+          <div class="lseg" id="segEvMode"><button type="button" data-v="simple" aria-pressed="true">Simple</button><button type="button" data-v="compuesto" aria-pressed="false">Compuesto</button></div></div>
+        <div class="field"><label for="evR" id="evRlab">Tasa anual (%)</label><input type="number" id="evR" min="0" step="any"></div>
+        <div class="field" id="fEvM" hidden><label for="evM">Capitalización</label>
+          <select id="evM"><option value="1">Anual (m = 1)</option><option value="2">Semestral (m = 2)</option><option value="4">Trimestral (m = 4)</option><option value="12">Mensual (m = 12)</option></select></div>
+        <div class="field"><span class="flabel">Deudas y pagos ya acordados</span>
+          <table class="rowsed"><thead><tr><th>Tipo</th><th>Monto $</th><th>Mes</th><th></th></tr></thead><tbody id="evRows"></tbody></table>
+          <div class="btnrow"><button type="button" class="lbtn" id="evAdd">+ Agregar fila</button></div></div>
+        <div class="field"><label for="evK">Mes del pago desconocido X</label><input type="number" id="evK" min="0" step="any"></div>
+        <div class="field"><label for="evFF">Fecha focal (mes)</label><input type="number" id="evFF" min="0" step="any"></div>
+        <p class="err" id="evErr" hidden></p>
+        <div class="btnrow"><button type="button" class="lbtn" id="evReset">Restaurar ejercicio</button></div>
+      </form>
+      <div class="lout">
+        <div class="lres" id="evRes"></div>
+        <div class="tl"><div class="legend"><span><i style="background:var(--accent)"></i>Deudas</span><span><i style="background:var(--muted)"></i>Pagos acordados</span><span><i style="background:var(--warm)"></i>Pago X y fecha focal</span></div><div id="evTL"></div></div>
+        <div class="lsteps"><h3>Procedimiento</h3><div class="lst" id="evSteps"></div></div>
+        <p class="note" id="evNote" style="margin:0"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 7 · TASAS ===================== -->
+<section id="tasas" class="alt">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow">7 · Interés compuesto · Tasas</p>
+      <h2>Tasa nominal, tasa efectiva y tasas equivalentes</h2>
+      <p>Los bancos anuncian tasas como "12 % anual capitalizable mensualmente". Ese 12 % no es lo que realmente se gana en el año, porque los intereses se van sumando cada mes. Para comparar ofertas hay que pasar todo a la misma base.</p>
+    </div>
+    <div class="terms">
+      <div class="term"><span class="sym">j</span><b>Tasa nominal</b><p>Tasa anual que se anuncia y que se capitaliza m veces al año. No es la que realmente se gana.</p></div>
+      <div class="term"><span class="sym">m</span><b>Capitalizaciones</b><p>Veces al año que los intereses se suman al capital: 12 mensual, 4 trimestral, 2 semestral.</p></div>
+      <div class="term"><span class="sym">j/m</span><b>Tasa por período</b><p>La que se aplica en cada capitalización. 12 % cap. mensual = 1 % mensual.</p></div>
+      <div class="term"><span class="sym">i<sub>e</sub></span><b>Tasa efectiva anual</b><p>Lo que realmente se gana o se paga en un año, con la capitalización incluida.</p></div>
+      <div class="term"><span class="sym">≡</span><b>Tasas equivalentes</b><p>Tasas con distinta capitalización que producen el mismo monto en el mismo tiempo.</p></div>
+    </div>
+    <div class="fgrid">
+      <article class="kind s"><p class="eyebrow">Nominal → efectiva</p><div class="formula">i<sub>e</sub> = (1 + j/m)<sup>m</sup> − 1</div></article>
+      <article class="kind s"><p class="eyebrow">Efectiva → nominal</p><div class="formula">j = m · [(1 + i<sub>e</sub>)<sup>1/m</sup> − 1]</div></article>
+      <article class="kind c"><p class="eyebrow" style="color:var(--warm)">Nominal → otra nominal</p><div class="formula">j<sub>2</sub> = m<sub>2</sub> · [(1 + j<sub>1</sub>/m<sub>1</sub>)<sup>m<sub>1</sub>/m<sub>2</sub></sup> − 1]</div></article>
+    </div>
+    <p class="note">Mientras más veces se capitaliza al año, mayor es la tasa efectiva. Por eso, para comparar dos ofertas, se pasan ambas a tasa efectiva anual.</p>
+    <p class="prop"><b>Ejercicio propuesto.</b> Un banco ofrece el 12 % anual capitalizable mensualmente. ¿Cuál es la tasa efectiva anual? ¿Qué tasa nominal capitalizable trimestralmente le es equivalente? <i>Cambia la tasa y las capitalizaciones de origen y destino.</i></p>
+    <div class="lab">
+      <form class="lpanel" id="tForm" novalidate>
+        <div class="field"><label for="tR">Tasa de origen (% anual)</label><input type="number" id="tR" min="0" step="any"></div>
+        <div class="field"><label for="tFrom">La tasa de origen es…</label>
+          <select id="tFrom"><option value="e">Efectiva anual</option><option value="2">Nominal capitalizable semestralmente</option><option value="4">Nominal capitalizable trimestralmente</option><option value="6">Nominal capitalizable bimestralmente</option><option value="12">Nominal capitalizable mensualmente</option><option value="360">Nominal capitalizable diariamente</option></select></div>
+        <div class="field"><label for="tTo">Convertir a…</label>
+          <select id="tTo"><option value="e">Efectiva anual</option><option value="2">Nominal capitalizable semestralmente</option><option value="4">Nominal capitalizable trimestralmente</option><option value="6">Nominal capitalizable bimestralmente</option><option value="12">Nominal capitalizable mensualmente</option><option value="360">Nominal capitalizable diariamente</option></select></div>
+        <p class="err" id="tErr" hidden></p>
+        <div class="btnrow"><button type="button" class="lbtn" id="tReset">Restaurar ejercicio</button></div>
+      </form>
+      <div class="lout">
+        <div class="lres" id="tRes"></div>
+        <div class="lsteps"><h3>Procedimiento</h3><div class="lst" id="tSteps"></div></div>
+        <div><p class="cap2">Todas estas tasas son equivalentes entre sí (dan el mismo monto en un año):</p><div class="tbl-wrap" id="tTable"></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 8 · ANUALIDADES ===================== -->
+<section id="anualidades">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow">8 · Anualidades</p>
+      <h2>Anualidades: pagos iguales cada cierto tiempo</h2>
+      <p>Una anualidad es una serie de pagos iguales hechos a intervalos iguales de tiempo, como las cuotas de un electrodoméstico, el arriendo o un ahorro mensual. Aunque se llama "anualidad", los pagos pueden ser mensuales, trimestrales o de cualquier período.</p>
+    </div>
+    <div class="terms">
+      <div class="term"><span class="sym">R</span><b>Renta o cuota</b><p>El valor de cada pago, siempre el mismo.</p></div>
+      <div class="term"><span class="sym">n</span><b>Número de pagos</b><p>Cuántas cuotas se hacen en total.</p></div>
+      <div class="term"><span class="sym">i</span><b>Tasa por período</b><p>Tasa del período de pago: 12 % cap. mensual con pagos mensuales → i = 1 %.</p></div>
+      <div class="term"><span class="sym">VP</span><b>Valor presente</b><p>Lo que valen todas las cuotas hoy. Ej.: el precio de contado.</p></div>
+      <div class="term"><span class="sym">VF</span><b>Valor futuro</b><p>Lo que se acumula al final si cada cuota gana intereses.</p></div>
+    </div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Según…</th><th>Tipos</th><th>En qué se diferencian</th></tr></thead>
+        <tbody>
+          <tr><td>El tiempo</td><td><b>Ciertas</b> · Contingentes</td><td>En las ciertas se conocen las fechas de inicio y fin. En las contingentes dependen de algo que no se sabe cuándo pasará (por ejemplo, un seguro de vida).</td></tr>
+          <tr><td>El momento del pago</td><td><b>Vencidas</b> (ordinarias) · <b>Anticipadas</b></td><td>Vencidas: el pago es al final de cada período. Anticipadas: al inicio (como el arriendo).</td></tr>
+          <tr><td>Cuándo empiezan</td><td><b>Inmediatas</b> · <b>Diferidas</b></td><td>Inmediatas: los pagos empiezan en el primer período. Diferidas: hay un período de gracia antes del primer pago.</td></tr>
+          <tr><td>Los intereses</td><td>Simples · Generales</td><td>Simples: el período de pago coincide con el de capitalización. Generales: no coinciden y primero hay que buscar la tasa equivalente.</td></tr>
+          <tr><td>La duración</td><td>Temporales · <b>Perpetuas</b></td><td>Temporales: tienen un número fijo de pagos. Perpetuas: los pagos no terminan (por ejemplo, una beca pagada con una donación).</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="fgrid">
+      <article class="kind s"><p class="eyebrow">Vencida</p><div class="formula">VP = R · [1 − (1 + i)<sup>−n</sup>] ÷ i</div><div class="formula">VF = R · [(1 + i)<sup>n</sup> − 1] ÷ i</div></article>
+      <article class="kind s"><p class="eyebrow">Anticipada</p><div class="formula">VP = R · [1 − (1 + i)<sup>−n</sup>] ÷ i · (1 + i)</div><div class="formula">VF = R · [(1 + i)<sup>n</sup> − 1] ÷ i · (1 + i)</div></article>
+      <article class="kind c"><p class="eyebrow" style="color:var(--warm)">Diferida (k períodos de gracia)</p><div class="formula">VP = R · [1 − (1 + i)<sup>−n</sup>] ÷ i · (1 + i)<sup>−k</sup></div><div class="formula">VF = R · [(1 + i)<sup>n</sup> − 1] ÷ i</div></article>
+      <article class="kind c"><p class="eyebrow" style="color:var(--warm)">Perpetua</p><div class="formula">VP = R ÷ i</div><p class="note" style="margin:0">No tiene valor futuro, porque los pagos nunca terminan.</p></article>
+    </div>
+    <p class="note">En el laboratorio la anualidad es cierta y simple: los pagos tienen la misma frecuencia que la capitalización. Para despejar la renta: R = VP ÷ factor o R = VF ÷ factor.</p>
+    <p class="prop"><b>Ejercicio propuesto.</b> Una persona compra una refrigeradora y la paga con 24 cuotas mensuales vencidas de $200. Si la tasa es del 12 % anual capitalizable mensualmente, ¿cuál es el precio de contado (VP)? ¿Cuánto tendría si esas mismas cuotas las depositara en una cuenta (VF)? <i>Prueba también anticipada, diferida o perpetua.</i></p>
+    <div class="lab">
+      <form class="lpanel" id="anForm" novalidate>
+        <div class="field"><span class="flabel">Tipo de anualidad</span>
+          <div class="lseg" id="segAnTipo"><button type="button" data-v="vencida" aria-pressed="true">Vencida</button><button type="button" data-v="anticipada" aria-pressed="false">Anticipada</button><button type="button" data-v="diferida" aria-pressed="false">Diferida</button><button type="button" data-v="perpetua" aria-pressed="false">Perpetua</button></div></div>
+        <div class="field"><span class="flabel">¿Qué quieres calcular?</span>
+          <div class="lseg" id="segAnCalc"><button type="button" data-v="VP" aria-pressed="true">VP</button><button type="button" data-v="VF" aria-pressed="false">VF</button><button type="button" data-v="RVP" aria-pressed="false">R con VP</button><button type="button" data-v="RVF" aria-pressed="false">R con VF</button></div></div>
+        <div class="field" id="fAnR"><label for="anR">Renta R ($ por período)</label><input type="number" id="anR" min="0" step="any"></div>
+        <div class="field" id="fAnV" hidden><label for="anV" id="anVlab">Valor conocido ($)</label><input type="number" id="anV" min="0" step="any"></div>
+        <div class="field"><label for="anTasa">Tasa anual nominal (%)</label><input type="number" id="anTasa" min="0" step="any"></div>
+        <div class="field"><label for="anM">Frecuencia de pagos y capitalización</label>
+          <select id="anM"><option value="1">Anual (m = 1)</option><option value="2">Semestral (m = 2)</option><option value="4">Trimestral (m = 4)</option><option value="6">Bimestral (m = 6)</option><option value="12">Mensual (m = 12)</option></select></div>
+        <div class="field" id="fAnN"><label for="anN">Número de pagos n</label><input type="number" id="anN" min="1" step="1"></div>
+        <div class="field" id="fAnK" hidden><label for="anK">Períodos de gracia k</label><input type="number" id="anK" min="0" step="1"><span class="hint">El primer pago se hace al final del período k + 1.</span></div>
+        <p class="err" id="anErr" hidden></p>
+        <div class="btnrow"><button type="button" class="lbtn" id="anReset">Restaurar ejercicio</button></div>
+      </form>
+      <div class="lout">
+        <div class="lres" id="anRes"></div>
+        <div class="lsteps"><h3>Procedimiento</h3><div class="lst" id="anSteps"></div></div>
+        <div><p class="cap2" id="anCap"></p><div class="tbl-wrap scroll" id="anTable"></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 9 · GRADIENTES ===================== -->
+<section id="gradientes" class="alt">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow">9 · Gradientes</p>
+      <h2>Gradientes: pagos que suben o bajan cada período</h2>
+      <p>Un gradiente es una serie de pagos periódicos que no son iguales, sino que cambian siguiendo una regla: aumentan o disminuyen en una cantidad fija (aritmético) o en un porcentaje fijo (geométrico). Por ejemplo, un arriendo que sube $20 cada año o un sueldo que crece 3 % anual.</p>
+    </div>
+    <div class="terms">
+      <div class="term"><span class="sym">A</span><b>Primer pago</b><p>El valor de la primera cuota de la serie.</p></div>
+      <div class="term"><span class="sym">G</span><b>Gradiente aritmético</b><p>Cantidad fija en $ que se suma (o resta) a cada pago.</p></div>
+      <div class="term"><span class="sym">g</span><b>Gradiente geométrico</b><p>Porcentaje fijo en que crece (o decrece) cada pago.</p></div>
+      <div class="term"><span class="sym">i</span><b>Tasa por período</b><p>Tasa de interés del período de pago.</p></div>
+      <div class="term"><span class="sym">n</span><b>Número de pagos</b><p>Cantidad de cuotas. Si no terminan, el gradiente es infinito.</p></div>
+    </div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Tipo</th><th>Cómo cambian los pagos</th><th>Pago número k</th></tr></thead>
+        <tbody>
+          <tr><td><b>Aritmético o lineal</b> creciente</td><td>Suben la misma cantidad G cada período</td><td class="num">A + (k − 1)·G</td></tr>
+          <tr><td><b>Aritmético</b> decreciente</td><td>Bajan la misma cantidad cada período (G negativo)</td><td class="num">A − (k − 1)·|G|</td></tr>
+          <tr><td><b>Geométrico o exponencial</b> creciente</td><td>Suben el mismo porcentaje g cada período</td><td class="num">A·(1 + g)<sup>k−1</sup></td></tr>
+          <tr><td><b>Geométrico</b> decreciente</td><td>Bajan el mismo porcentaje cada período (g negativo)</td><td class="num">A·(1 − |g|)<sup>k−1</sup></td></tr>
+          <tr><td>Finito · Infinito</td><td>Tienen un número fijo de pagos o no terminan. Igual que las anualidades, pueden ser vencidos, anticipados o diferidos.</td><td>—</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="fgrid">
+      <article class="kind s"><p class="eyebrow">Aritmético · valor presente</p><div class="formula">VP = A · [1 − (1+i)<sup>−n</sup>] ÷ i + (G ÷ i) · { [1 − (1+i)<sup>−n</sup>] ÷ i − n·(1+i)<sup>−n</sup> }</div></article>
+      <article class="kind s"><p class="eyebrow">Aritmético · valor futuro</p><div class="formula">VF = A · [(1+i)<sup>n</sup> − 1] ÷ i + (G ÷ i) · { [(1+i)<sup>n</sup> − 1] ÷ i − n }</div><div class="formula">Infinito: VP = A ÷ i + G ÷ i²</div></article>
+      <article class="kind c"><p class="eyebrow" style="color:var(--warm)">Geométrico (g ≠ i)</p><div class="formula">VP = A · [1 − ((1+g) ÷ (1+i))<sup>n</sup>] ÷ (i − g)</div><div class="formula">VF = A · [(1+i)<sup>n</sup> − (1+g)<sup>n</sup>] ÷ (i − g)</div></article>
+      <article class="kind c"><p class="eyebrow" style="color:var(--warm)">Geométrico: casos especiales</p><div class="formula">Si g = i: VP = n · A ÷ (1 + i)</div><div class="formula">Infinito (g &lt; i): VP = A ÷ (i − g)</div></article>
+    </div>
+    <p class="prop"><b>Ejercicio propuesto.</b> Un negocio paga una deuda con 12 cuotas mensuales vencidas: la primera es de $500 y cada mes la cuota aumenta $50. Con una tasa del 18 % anual capitalizable mensualmente, ¿cuál es el valor de la deuda hoy (VP) y su valor futuro (VF)? <i>Prueba con G negativo (decreciente) o con un gradiente geométrico.</i></p>
+    <div class="lab">
+      <form class="lpanel" id="grForm" novalidate>
+        <div class="field"><span class="flabel">Tipo de gradiente</span>
+          <div class="lseg" id="segGrTipo"><button type="button" data-v="aritmetico" aria-pressed="true">Aritmético</button><button type="button" data-v="geometrico" aria-pressed="false">Geométrico</button></div></div>
+        <div class="field"><span class="flabel">Plazo</span>
+          <div class="lseg" id="segGrPlazo"><button type="button" data-v="finito" aria-pressed="true">Finito</button><button type="button" data-v="infinito" aria-pressed="false">Infinito</button></div></div>
+        <div class="field"><label for="grA">Primer pago A ($)</label><input type="number" id="grA" min="0" step="any"></div>
+        <div class="field"><label for="grG" id="grGlab">Variación G</label><input type="number" id="grG" step="any"></div>
+        <div class="field"><label for="grTasa">Tasa anual nominal (%)</label><input type="number" id="grTasa" min="0" step="any"></div>
+        <div class="field"><label for="grM">Frecuencia de pagos y capitalización</label>
+          <select id="grM"><option value="1">Anual (m = 1)</option><option value="2">Semestral (m = 2)</option><option value="4">Trimestral (m = 4)</option><option value="12">Mensual (m = 12)</option></select></div>
+        <div class="field" id="fGrN"><label for="grN">Número de pagos n</label><input type="number" id="grN" min="1" step="1"></div>
+        <p class="err" id="grErr" hidden></p>
+        <div class="btnrow"><button type="button" class="lbtn" id="grReset">Restaurar ejercicio</button></div>
+      </form>
+      <div class="lout">
+        <div class="lres" id="grRes"></div>
+        <div class="lsteps"><h3>Procedimiento</h3><div class="lst" id="grSteps"></div></div>
+        <div><p class="cap2" id="grCap"></p><div class="tbl-wrap scroll" id="grTable"></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="autoevaluacion">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow">10 · Autoevaluación</p>
+      <h2>Comprueba lo que aprendiste</h2>
+      <p>Diez preguntas rápidas de todos los temas. Al responder verás si acertaste y por qué.</p>
+    </div>
+    <div class="quiz" id="quiz"></div>
+    <div class="score" style="margin-top:20px"><span id="score">Puntaje: 0 de 10</span><button class="btn" type="button" id="qReset">Volver a intentar</button></div>
+  </div>
+</section>
+
+<section id="fuentes" class="alt">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow">11 · Autoría y fuentes</p>
+      <h2>Quiénes hicimos este sitio y de dónde sale la información</h2>
+      <p>Proyecto del primer parcial de Ingeniería Económica (ciclo 2026-2027 II), Universidad Agraria del Ecuador, Facultad de Ciencias Agrarias.</p>
+    </div>
+    <h3 style="margin-bottom:12px">Grupo 1 · Integrantes</h3>
+    <div class="authors">
+      <div class="author"><b>Alfonso Pesantes</b><span>Integrante</span></div>
+      <div class="author"><b>Bryan Bohórquez</b><span>Integrante</span></div>
+      <div class="author"><b>Eduardo Orellana</b><span>Integrante</span></div>
+      <div class="author"><b>Melany Palacios</b><span>Integrante</span></div>
+      <div class="author"><b>Ing. María del Pilar Avilés Vera</b><span>Docente de la asignatura</span></div>
+    </div>
+    <h3 style="margin-bottom:12px">Fuentes consultadas</h3>
+    <ol class="refs">
+      <li>Avilés Vera, M. del P. (2026). <i>Material de clase de Ingeniería Económica: Unidad I, Interés simple y sus cálculos, y unidades siguientes</i>. Universidad Agraria del Ecuador.</li>
+      <li>Blank, L. y Tarquin, A. (2012). <i>Ingeniería económica</i> (7.ª ed.). McGraw-Hill.</li>
+      <li>Díaz Mata, A. y Aguilera Gómez, V. (2013). <i>Matemáticas financieras</i> (5.ª ed.). McGraw-Hill.</li>
+      <li>Villalobos, J. L. (2017). <i>Matemáticas financieras</i> (5.ª ed.). Pearson Educación.</li>
+      <li>Portus Govinden, L. (1997). <i>Matemáticas financieras</i> (4.ª ed.). McGraw-Hill.</li>
+      <li>Mozilla Developer Network. (s. f.). <i>Documentación de HTML, CSS y JavaScript</i>. <a href="https://developer.mozilla.org/es/" target="_blank" rel="noopener">developer.mozilla.org/es</a></li>
+    </ol>
+    <p class="note">Criterios usados en los cálculos: año comercial de 360 días y meses de 30 días; las tasas se ingresan como anuales y se dividen para m según la capitalización. El sitio está hecho con HTML, CSS y JavaScript puro, sin servidor ni base de datos, para que funcione en cualquier navegador y dispositivo.</p>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Universidad Agraria del Ecuador · Computación en Línea · Ingeniería Económica</span>
+    <span>Docente: Ing. María del Pilar Avilés Vera · Grupo 1: Alfonso Pesantes, Bryan Bohórquez, Eduardo Orellana, Melany Palacios</span>
+  </div>
+</footer>
+
+<script>
+(function(){
+"use strict";
+const nf = new Intl.NumberFormat('es-EC',{minimumFractionDigits:2,maximumFractionDigits:2});
+const nf4 = new Intl.NumberFormat('es-EC',{minimumFractionDigits:0,maximumFractionDigits:4});
+const nf6 = new Intl.NumberFormat('es-EC',{minimumFractionDigits:0,maximumFractionDigits:6});
+const $ = id => document.getElementById(id);
+const money = v => '$' + nf.format(v);
+const d4 = v => nf4.format(v);
+const UF = {anios:1, meses:1/12, dias:1/360};
+const UNAME = {anios:['año','años'], meses:['mes','meses'], dias:['día','días']};
+const MNAME = {1:'anual',2:'semestral',4:'trimestral',6:'bimestral',12:'mensual',360:'diaria'};
+const PNAME = {1:'Año',2:'Semestre',4:'Trimestre',6:'Bimestre',12:'Mes',360:'Día'};
+
+/* ---------- motor de cálculo ---------- */
+function solve(p){
+  const steps = [];
+  const out = {};
+  const r = p.rate/100;
+  const f = UF[p.unit];
+  if(p.target !== 'i'){
+    if(!(p.rate > 0)) throw 'La tasa debe ser mayor que 0.';
+  }
+  if(['F','I','P','i'].includes(p.target) && !(p.t > 0)) throw 'El tiempo debe ser mayor que 0.';
+  if(['F','I','i','n'].includes(p.target) && !(p.P > 0)) throw 'El capital debe ser mayor que 0.';
+  if(['P','i','n'].includes(p.target) && !(p.F > 0)) throw 'El monto final debe ser mayor que 0.';
+  if(['i','n'].includes(p.target) && !(p.F > p.P)) throw 'El monto final debe ser mayor que el capital para que exista interés.';
+
+  if(p.target !== 'i') steps.push({t:'Pasamos la tasa a decimal', m:`i = ${d4(p.rate)} % ÷ 100 = <b>${nf6.format(r)}</b>`});
+  let n;
+  if(p.target !== 'n'){
+    n = p.t * f;
+    if(p.unit === 'anios') steps.push({t:'El tiempo ya está en años, igual que la tasa', m:`n = <b>${d4(n)}</b> años`});
+    else steps.push({t:'Convertimos el tiempo a años para que coincida con la tasa anual', m:`n = ${d4(p.t)} ${UNAME[p.unit][1]} ÷ ${p.unit==='meses'?12:360} = <b>${d4(n)}</b> años`});
+  }
+
+  if(p.mode === 'simple'){
+    if(p.target === 'F' || p.target === 'I'){
+      const I = p.P*r*n, F = p.P + I;
+      steps.push({t:'Calculamos el interés con I = P · i · n', m:`I = ${money(p.P)} × ${nf6.format(r)} × ${d4(n)} = <b>${money(I)}</b>`});
+      steps.push({t:'Calculamos el monto con F = P + I', m:`F = ${money(p.P)} + ${money(I)} = <b>${money(F)}</b>`});
+      Object.assign(out,{P:p.P,F,I,rate:p.rate,years:n});
+    } else if(p.target === 'P'){
+      const P = p.F/(1 + r*n), I = p.F - P;
+      steps.push({t:'Despejamos el capital de F = P · (1 + i · n)', m:`P = F ÷ (1 + i · n)`});
+      steps.push({t:'Reemplazamos los valores', m:`P = ${money(p.F)} ÷ (1 + ${nf6.format(r)} × ${d4(n)}) = ${money(p.F)} ÷ ${nf6.format(1+r*n)} = <b>${money(P)}</b>`});
+      steps.push({t:'El interés es la diferencia entre F y P', m:`I = ${money(p.F)} − ${money(P)} = <b>${money(I)}</b>`});
+      Object.assign(out,{P,F:p.F,I,rate:p.rate,years:n});
+    } else if(p.target === 'i'){
+      const ii = (p.F/p.P - 1)/n, I = p.F - p.P;
+      steps.push({t:'Primero el interés ganado', m:`I = F − P = ${money(p.F)} − ${money(p.P)} = <b>${money(I)}</b>`});
+      steps.push({t:'Despejamos la tasa de I = P · i · n', m:`i = I ÷ (P · n)`});
+      steps.push({t:'Reemplazamos los valores', m:`i = ${money(I)} ÷ (${money(p.P)} × ${d4(n)}) = <b>${nf6.format(ii)}</b>`});
+      steps.push({t:'Lo pasamos a porcentaje', m:`i = ${nf6.format(ii)} × 100 = <b>${d4(ii*100)} % anual</b>`});
+      Object.assign(out,{P:p.P,F:p.F,I,rate:ii*100,years:n});
+    } else {
+      const I = p.F - p.P, ny = I/(p.P*r);
+      steps.push({t:'Primero el interés ganado', m:`I = F − P = ${money(p.F)} − ${money(p.P)} = <b>${money(I)}</b>`});
+      steps.push({t:'Despejamos el tiempo de I = P · i · n', m:`n = I ÷ (P · i)`});
+      steps.push({t:'Reemplazamos los valores', m:`n = ${money(I)} ÷ (${money(p.P)} × ${nf6.format(r)}) = <b>${d4(ny)} años</b>`});
+      if(p.unitOut !== 'anios') steps.push({t:`Lo convertimos a ${UNAME[p.unitOut][1]}`, m:`n = ${d4(ny)} × ${p.unitOut==='meses'?12:360} = <b>${d4(ny/UF[p.unitOut])} ${UNAME[p.unitOut][1]}</b>`});
+      Object.assign(out,{P:p.P,F:p.F,I,rate:p.rate,years:ny});
+    }
+  } else {
+    const m = p.m, j = r/m;
+    if(p.target !== 'i') steps.push({t:`Tasa por período de capitalización ${MNAME[m]} (m = ${m})`, m:`i/m = ${nf6.format(r)} ÷ ${m} = <b>${nf6.format(j)}</b>`});
+    if(p.target === 'F' || p.target === 'I'){
+      const N = m*n, F = p.P*Math.pow(1+j,N), I = F - p.P;
+      steps.push({t:'Número total de capitalizaciones', m:`m · n = ${m} × ${d4(n)} = <b>${d4(N)}</b>`});
+      steps.push({t:'Aplicamos F = P · (1 + i/m)^(m·n)', m:`F = ${money(p.P)} × (1 + ${nf6.format(j)})<sup>${d4(N)}</sup> = ${money(p.P)} × ${nf6.format(Math.pow(1+j,N))} = <b>${money(F)}</b>`});
+      steps.push({t:'El interés es la diferencia entre F y P', m:`I = ${money(F)} − ${money(p.P)} = <b>${money(I)}</b>`});
+      Object.assign(out,{P:p.P,F,I,rate:p.rate,years:n});
+    } else if(p.target === 'P'){
+      const N = m*n, P = p.F/Math.pow(1+j,N), I = p.F - P;
+      steps.push({t:'Número total de capitalizaciones', m:`m · n = ${m} × ${d4(n)} = <b>${d4(N)}</b>`});
+      steps.push({t:'Despejamos el capital: P = F ÷ (1 + i/m)^(m·n)', m:`P = ${money(p.F)} ÷ ${nf6.format(Math.pow(1+j,N))} = <b>${money(P)}</b>`});
+      steps.push({t:'El interés es la diferencia entre F y P', m:`I = ${money(p.F)} − ${money(P)} = <b>${money(I)}</b>`});
+      Object.assign(out,{P,F:p.F,I,rate:p.rate,years:n});
+    } else if(p.target === 'i'){
+      const N = m*n, ratio = p.F/p.P, jj = Math.pow(ratio,1/N) - 1, ii = jj*m;
+      steps.push({t:'Número total de capitalizaciones', m:`m · n = ${m} × ${d4(n)} = <b>${d4(N)}</b>`});
+      steps.push({t:'Despejamos la tasa por período: i/m = (F ÷ P)^(1/(m·n)) − 1', m:`i/m = (${money(p.F)} ÷ ${money(p.P)})<sup>1/${d4(N)}</sup> − 1 = <b>${nf6.format(jj)}</b>`});
+      steps.push({t:'Multiplicamos por m para obtener la tasa anual', m:`i = ${nf6.format(jj)} × ${m} = ${nf6.format(ii)} → <b>${d4(ii*100)} % anual capitalizable ${MNAME[m]}</b>`});
+      Object.assign(out,{P:p.P,F:p.F,I:p.F-p.P,rate:ii*100,years:n});
+    } else {
+      const ratio = p.F/p.P, N = Math.log(ratio)/Math.log(1+j), ny = N/m;
+      steps.push({t:'Despejamos con logaritmos: m·n = ln(F ÷ P) ÷ ln(1 + i/m)', m:`m · n = ln(${d4(ratio)}) ÷ ln(${nf6.format(1+j)}) = ${nf6.format(Math.log(ratio))} ÷ ${nf6.format(Math.log(1+j))} = <b>${d4(N)}</b> períodos`});
+      steps.push({t:'Dividimos para m y obtenemos los años', m:`n = ${d4(N)} ÷ ${m} = <b>${d4(ny)} años</b>`});
+      if(p.unitOut !== 'anios') steps.push({t:`Lo convertimos a ${UNAME[p.unitOut][1]}`, m:`n = ${d4(ny)} × ${p.unitOut==='meses'?12:360} = <b>${d4(ny/UF[p.unitOut])} ${UNAME[p.unitOut][1]}</b>`});
+      Object.assign(out,{P:p.P,F:p.F,I:p.F-p.P,rate:p.rate,years:ny});
+    }
+  }
+  out.steps = steps;
+  return out;
+}
+
+/* tabla período por período */
+function schedule(mode, P, rate, years, m, unit){
+  const r = rate/100;
+  let len, label;
+  if(mode === 'compuesto'){ len = 1/m; label = PNAME[m]; }
+  else if(unit === 'anios'){ len = 1; label = 'Año'; }
+  else { len = 1/12; label = 'Mes'; }
+  const total = years/len;
+  const full = Math.floor(total + 1e-9);
+  const frac = total - full;
+  const rows = []; let bal = P;
+  const count = full + (frac > 1e-6 ? 1 : 0);
+  for(let k=1;k<=count;k++){
+    const part = (k===count && frac>1e-6) ? frac : 1;
+    const int = mode === 'compuesto' ? bal*(Math.pow(1+r*len, part)-1) : P*r*len*part;
+    rows.push({k, label: label + ' ' + k + (part<1 ? ' (parcial)' : ''), ini:bal, int, fin:bal+int});
+    bal += int;
+  }
+  return {rows, label};
+}
+
+/* ---------- héroe ---------- */
+function hero(){
+  const y = +$('hYears').value;
+  const s = 1000*(1+0.1*y), c = 1000*Math.pow(1.1,y);
+  $('hYearsTxt').textContent = y + (y===1?' año':' años');
+  $('hS').textContent = money(s); $('hC').textContent = money(c);
+  $('hBarS').style.width = (s/c*100).toFixed(1)+'%'; $('hBarC').style.width = '100%';
+}
+$('hYears').addEventListener('input', hero); hero();
+
+/* ---------- ejemplos ---------- */
+const EX = [
+  {k:'simple', tag:'Préstamo en cooperativa · calcular F', stmt:'Juan pide un préstamo de $1.500 a una cooperativa al 12 % anual de interés simple, a 8 meses. ¿Cuánto interés paga y cuánto devuelve en total?', p:{mode:'simple',target:'F',P:1500,rate:12,t:8,unit:'meses'}},
+  {k:'simple', tag:'Ahorro para la matrícula · calcular P', stmt:'María necesita tener $2.000 dentro de 18 meses para su matrícula. Si un banco le paga el 10 % anual simple, ¿cuánto debe depositar hoy?', p:{mode:'simple',target:'P',F:2000,rate:10,t:18,unit:'meses'}},
+  {k:'simple', tag:'Préstamo entre amigos · calcular i', stmt:'Pedro prestó $800 y al cabo de un año y medio le devolvieron $920. ¿Qué tasa de interés simple anual cobró?', p:{mode:'simple',target:'i',P:800,F:920,t:1.5,unit:'anios'}},
+  {k:'compuesto', tag:'Póliza a plazo fijo · calcular F', stmt:'Una empresa invierte $5.000 en una póliza al 8 % anual capitalizable trimestralmente durante 3 años. ¿Cuánto recibe al final?', p:{mode:'compuesto',target:'F',P:5000,rate:8,t:3,unit:'anios',m:4}},
+  {k:'compuesto', tag:'Cuenta de ahorros · calcular I', stmt:'Ana deposita $1.000 en una cuenta que paga el 6 % anual con capitalización anual. ¿Cuánto interés gana en 5 años?', p:{mode:'compuesto',target:'I',P:1000,rate:6,t:5,unit:'anios',m:1}},
+  {k:'compuesto', tag:'Duplicar el dinero · calcular n', stmt:'¿Cuánto tiempo tarda en duplicarse un capital de $3.000 si se invierte al 9 % anual capitalizable mensualmente?', p:{mode:'compuesto',target:'n',P:3000,F:6000,rate:9,m:12,unitOut:'anios'}},
+];
+function full(p){ return Object.assign({P:0,F:0,rate:0,t:0,unit:'anios',m:12,unitOut:'anios'}, p); }
+function answerText(p, o){
+  switch(p.target){
+    case 'F': return `Interés: ${money(o.I)} · Monto final: ${money(o.F)}`;
+    case 'I': return `Interés ganado: ${money(o.I)} (monto final ${money(o.F)})`;
+    case 'P': return `Debe depositar hoy: ${money(o.P)}`;
+    case 'i': return `Tasa: ${d4(o.rate)} % anual`;
+    case 'n': return `Tiempo: ${d4(o.years)} años (≈ ${d4(o.years*12)} meses)`;
+  }
+}
+function renderEx(k){
+  const g = $('exGrid'); g.innerHTML = '';
+  EX.filter(e=>e.k===k).forEach(e=>{
+    const p = full(e.p), o = solve(p);
+    const el = document.createElement('article');
+    el.className = 'ex' + (k==='compuesto'?' comp':'');
+    el.innerHTML = `<p class="tag">${e.tag}</p><p class="stmt">${e.stmt}</p>
+      <ol>${o.steps.map(s=>`<li>${s.t}<br><span>${s.m.replace(/<\/?b>/g,'')}</span></li>`).join('')}</ol>
+      <div style="display:grid;gap:10px"><p class="ans">${answerText(p,o)}</p><button class="btn" type="button">Abrir en la pizarra</button></div>`;
+    el.querySelector('button').addEventListener('click', ()=>{ loadBoard(p); location.hash = 'pizarra'; document.getElementById('pizarra').scrollIntoView(); });
+    g.appendChild(el);
+  });
+}
+document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-selected', x===t));
+  renderEx(t.dataset.k);
+}));
+renderEx('simple');
+
+/* ---------- pizarra ---------- */
+const state = {mode:'simple', target:'F'};
+const HINT = {F:'Monto final: capital más intereses.', I:'Solo el interés ganado o pagado.', P:'Cuánto hay que poner hoy para llegar a un monto.', i:'Qué tasa convierte el capital en el monto final.', n:'Cuánto tiempo hace falta para llegar al monto final.'};
+function setSeg(id, v){ document.querySelectorAll('#'+id+' button').forEach(b=>b.setAttribute('aria-pressed', b.dataset.v===v)); }
+function layout(){
+  const t = state.target;
+  $('fP').hidden = (t==='P');
+  $('fF').hidden = !(['P','i','n'].includes(t));
+  $('fR').hidden = (t==='i');
+  $('fT').hidden = (t==='n');
+  $('fUout').hidden = (t!=='n');
+  $('fM').hidden = (state.mode!=='compuesto');
+  $('inR').previousElementSibling.textContent = state.mode==='compuesto' ? 'Tasa de interés anual nominal (%)' : 'Tasa de interés anual (%)';
+  $('targetHint').textContent = HINT[t];
+}
+function readBoard(){
+  return {mode:state.mode, target:state.target, P:+$('inP').value, F:+$('inF').value, rate:+$('inR').value, t:+$('inT').value, unit:$('inU').value, m:+$('inM').value, unitOut:$('inUout').value};
+}
+function cell(k, v, goal){ return `<div class="rcell${goal?' goal':''}"><p class="k">${k}</p><p class="v">${v}</p></div>`; }
+function runBoard(){
+  layout();
+  const p = readBoard();
+  let o;
+  try { o = solve(p); } catch(e){ $('bErr').textContent = e; $('bErr').hidden = false; $('bResult').innerHTML=''; $('bSteps').innerHTML=''; $('bTable').innerHTML=''; $('tCap').textContent=''; return; }
+  $('bErr').hidden = true;
+  const t = p.target;
+  const timeTxt = t==='n' ? `${d4(o.years/UF[p.unitOut])} ${UNAME[p.unitOut][1]}` : `${d4(p.t)} ${UNAME[p.unit][p.t===1?0:1]}`;
+  $('bResult').innerHTML =
+    cell('Capital P', money(o.P), t==='P') +
+    cell('Tasa i', d4(o.rate)+' %', t==='i') +
+    cell('Tiempo n', timeTxt, t==='n') +
+    cell('Interés I', money(o.I), t==='I') +
+    cell('Monto F', money(o.F), t==='F');
+  $('bSteps').innerHTML = o.steps.map((s,k)=>`<div class="step"><span class="n">${k+1}.</span><div><p class="t">${s.t}</p><p class="m">${s.m}</p></div></div>`).join('');
+  const unitForTable = t==='n' ? p.unitOut : p.unit;
+  const sc = schedule(p.mode, o.P, o.rate, o.years, p.m, unitForTable);
+  const LIM = 120;
+  const rows = sc.rows;
+  let html = '';
+  const shown = rows.length > LIM ? rows.slice(0,LIM-1).concat([rows[rows.length-1]]) : rows;
+  shown.forEach((r,idx)=>{
+    if(rows.length > LIM && idx === LIM-1) html += `<tr><td colspan="4" style="text-align:center">… ${rows.length-LIM} períodos más …</td></tr>`;
+    html += `<tr class="${r.k===rows.length?'last':''}"><td>${r.label}</td><td>${money(r.ini)}</td><td>${money(r.int)}</td><td>${money(r.fin)}</td></tr>`;
+  });
+  $('bTable').innerHTML = html;
+  $('tCap').textContent = p.mode==='simple'
+    ? 'Tabla de crecimiento: en interés simple el interés de cada período es el mismo.'
+    : `Tabla de crecimiento por período ${MNAME[p.m]}: el interés aumenta porque se calcula sobre el saldo.`;
+}
+function loadBoard(p){
+  state.mode = p.mode; state.target = p.target;
+  setSeg('segMode', p.mode); setSeg('segTarget', p.target);
+  if(p.P) $('inP').value = p.P; if(p.F) $('inF').value = p.F;
+  if(p.rate) $('inR').value = p.rate; if(p.t) $('inT').value = p.t;
+  $('inU').value = p.unit || 'anios'; $('inM').value = String(p.m || 12); $('inUout').value = p.unitOut || 'anios';
+  runBoard();
+}
+document.querySelectorAll('#segMode button').forEach(b=>b.addEventListener('click',()=>{state.mode=b.dataset.v; setSeg('segMode',state.mode); runBoard();}));
+document.querySelectorAll('#segTarget button').forEach(b=>b.addEventListener('click',()=>{state.target=b.dataset.v; setSeg('segTarget',state.target); runBoard();}));
+$('bForm').addEventListener('input', runBoard);
+$('bForm').addEventListener('submit', e=>e.preventDefault());
+$('btnRand').addEventListener('click',()=>{
+  const P = Math.round((200+Math.random()*9800)/50)*50;
+  const rate = Math.round((3+Math.random()*17)*2)/2;
+  const unit = ['anios','meses'][Math.floor(Math.random()*2)];
+  const t = unit==='anios' ? 1+Math.floor(Math.random()*10) : 3+Math.floor(Math.random()*33);
+  $('inP').value = P; $('inR').value = rate; $('inU').value = unit; $('inT').value = t;
+  const F = state.mode==='simple' ? P*(1+rate/100*t*UF[unit]) : P*Math.pow(1+rate/100/(+$('inM').value), (+$('inM').value)*t*UF[unit]);
+  $('inF').value = Math.round(F*100)/100;
+  runBoard();
+});
+$('btnCmp').addEventListener('click',()=>{
+  const o = (()=>{ try{ return solve(readBoard()); }catch(e){ return null; } })();
+  if(!o) return;
+  $('cP').value = Math.min(20000, Math.max(100, Math.round(o.P/100)*100));
+  $('cR').value = Math.min(30, Math.max(1, Math.round(o.rate*2)/2));
+  $('cT').value = Math.min(40, Math.max(1, Math.round(o.years)));
+  if(state.mode==='compuesto') $('cM').value = ['1','2','4','12','360'].includes($('inM').value) ? $('inM').value : '12';
+  drawChart(); location.hash = 'comparador'; document.getElementById('comparador').scrollIntoView();
+});
+loadBoard(full(EX[0].p));
+
+/* ---------- comparador (gráfico en canvas) ---------- */
+const cv = $('chart');
+function css(v){ return getComputedStyle(document.documentElement).getPropertyValue(v).trim(); }
+function niceStep(max, ticks){ const raw = max/ticks, mag = Math.pow(10, Math.floor(Math.log10(raw))), n = raw/mag; return (n<=1?1:n<=2?2:n<=2.5?2.5:n<=5?5:10)*mag; }
+function drawChart(){
+  const P = +$('cP').value, rate = +$('cR').value, T = +$('cT').value, m = +$('cM').value, r = rate/100;
+  $('cPv').textContent = money(P); $('cRv').textContent = d4(rate)+' %'; $('cTv').textContent = T + (T===1?' año':' años');
+  const S = y => P*(1+r*y), C = y => P*Math.pow(1+r/m, m*y);
+  $('sumS').textContent = money(S(T)); $('sumC').textContent = money(C(T)); $('sumD').textContent = money(C(T)-S(T));
+  const dpr = window.devicePixelRatio || 1, w = cv.clientWidth, h = cv.clientHeight;
+  if(!w) return;
+  cv.width = w*dpr; cv.height = h*dpr;
+  const g = cv.getContext('2d'); g.setTransform(dpr,0,0,dpr,0,0); g.clearRect(0,0,w,h);
+  const muted = css('--muted'), line = css('--line'), acc = css('--accent'), warm = css('--warm'), ink = css('--ink');
+  g.font = '12px ' + css('--f-num');
+  const maxV = C(T), step = niceStep(maxV, 5), top = Math.ceil(maxV/step)*step;
+  const yLabels = []; for(let v=0; v<=top+1e-9; v+=step) yLabels.push(v);
+  const fmtK = v => v>=1000 ? '$'+nf4.format(v/1000)+'k' : '$'+nf4.format(v);
+  const padL = Math.max(...yLabels.map(v=>g.measureText(fmtK(v)).width)) + 14, padR = 16, padT = 12, padB = 28;
+  const X = y => padL + (w-padL-padR)*y/T, Y = v => padT + (h-padT-padB)*(1 - v/top);
+  g.strokeStyle = line; g.lineWidth = 1; g.fillStyle = muted; g.textAlign = 'right'; g.textBaseline = 'middle';
+  yLabels.forEach(v=>{ g.beginPath(); g.moveTo(padL, Y(v)+.5); g.lineTo(w-padR, Y(v)+.5); g.stroke(); g.fillText(fmtK(v), padL-8, Y(v)); });
+  const xs = niceStep(T, Math.min(8, T)); g.textAlign = 'center'; g.textBaseline = 'top';
+  for(let y=0; y<=T+1e-9; y+=Math.max(1,xs)) g.fillText(String(Math.round(y)), X(y), h-padB+8);
+  const pts = 120;
+  const path = (fn)=>{ g.beginPath(); for(let k=0;k<=pts;k++){ const y=T*k/pts; k?g.lineTo(X(y),Y(fn(y))):g.moveTo(X(y),Y(fn(y))); } };
+  // relleno de la diferencia
+  g.beginPath(); for(let k=0;k<=pts;k++){ const y=T*k/pts; k?g.lineTo(X(y),Y(C(y))):g.moveTo(X(y),Y(C(y))); }
+  for(let k=pts;k>=0;k--){ const y=T*k/pts; g.lineTo(X(y),Y(S(y))); }
+  g.closePath(); g.globalAlpha = .14; g.fillStyle = warm; g.fill(); g.globalAlpha = 1;
+  g.lineWidth = 3; g.lineJoin = 'round';
+  path(S); g.strokeStyle = acc; g.stroke();
+  path(C); g.strokeStyle = warm; g.stroke();
+  [[S,acc],[C,warm]].forEach(([fn,col])=>{ g.beginPath(); g.arc(X(T),Y(fn(T)),5,0,Math.PI*2); g.fillStyle=col; g.fill(); g.lineWidth=2; g.strokeStyle=css('--surface'); g.stroke(); });
+  g.fillStyle = muted; g.textAlign='right'; g.textBaseline='bottom'; g.fillText('años', w-padR, h-padB-2);
+  void ink;
+}
+['cP','cR','cT','cM'].forEach(id=>$(id).addEventListener('input', drawChart));
+if('ResizeObserver' in window) new ResizeObserver(drawChart).observe(cv); else window.addEventListener('resize', drawChart);
+if(window.matchMedia) window.matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', drawChart);
+new MutationObserver(drawChart).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+drawChart();
+
+/* ---------- autoevaluación ---------- */
+const QZ = [
+  {q:'En el interés simple, ¿sobre qué se calculan los intereses de cada período?', o:['Sobre el saldo acumulado','Siempre sobre el capital inicial','Sobre el monto final','Sobre los intereses del período anterior'], a:1, e:'En el interés simple la base es siempre el capital inicial, por eso el interés de cada período es igual.'},
+  {q:'¿Cuánto interés simple genera $2.000 al 6 % anual durante 2 años?', o:['$120','$240','$247,20','$2.240'], a:1, e:'I = P · i · n = 2.000 × 0,06 × 2 = $240. $2.240 sería el monto final, no el interés.'},
+  {q:'Una tasa del 12 % anual capitalizable mensualmente equivale a una tasa por período de:', o:['12 %','6 %','1 %','0,12 %'], a:2, e:'i/m = 12 % ÷ 12 = 1 % mensual.'},
+  {q:'$1.000 al 10 % anual compuesto durante 2 años se convierte en:', o:['$1.200','$1.210','$1.100','$1.221'], a:1, e:'F = 1.000 × (1,10)² = 1.000 × 1,21 = $1.210. Con interés simple serían $1.200.'},
+  {q:'Con los mismos P, i y n (mayor a un período), ¿qué tipo de interés da un monto mayor?', o:['El simple','El compuesto','Dan lo mismo','Depende del capital'], a:1, e:'El compuesto siempre da más después del primer período, porque los intereses también generan intereses.'},
+  {q:'Un pagaré de $1.000 se descuenta 90 días antes de su vencimiento al 12 % anual de descuento comercial. ¿Cuánto es el descuento?', o:['$30','$29,13','$120','$970'], a:0, e:'D = M · d · t = 1.000 × 0,12 × 90/360 = $30. $29,13 sería el descuento racional y $970 el valor efectivo.'},
+  {q:'En una ecuación de valor, ¿qué pasa con el resultado si cambias la fecha focal?', o:['Nunca cambia','En interés simple puede cambiar un poco; en compuesto no cambia','Siempre se duplica','Solo cambia en interés compuesto'], a:1, e:'Con interés compuesto todas las fechas focales dan el mismo resultado. Con interés simple hay pequeñas diferencias, por eso se debe indicar la fecha focal.'},
+  {q:'¿Cuál es la tasa efectiva anual de un 12 % anual capitalizable mensualmente?', o:['12 %','12,36 %','12,68 %','13 %'], a:2, e:'Tasa efectiva = (1 + 0,12/12)^12 − 1 = 1,01^12 − 1 = 0,126825 → 12,68 %. (12,36 % sería con capitalización semestral.)'},
+  {q:'¿Qué diferencia a una anualidad anticipada de una vencida?', o:['Tiene más pagos','Los pagos se hacen al inicio de cada período','Tiene un período de gracia','Los pagos nunca terminan'], a:1, e:'En la anticipada cada pago es al inicio del período; por eso su VP y VF son los de la vencida multiplicados por (1 + i). La de período de gracia es la diferida y la que no termina es la perpetua.'},
+  {q:'Un gradiente aritmético empieza con un pago de $100 y aumenta $20 cada período. ¿Cuánto vale el quinto pago?', o:['$200','$180','$120','$100'], a:1, e:'Pago k = A + (k − 1)·G = 100 + 4 × 20 = $180.'},
+];
+let score = 0;
+function renderQuiz(){
+  score = 0; $('score').textContent = 'Puntaje: 0 de ' + QZ.length;
+  const box = $('quiz'); box.innerHTML = '';
+  QZ.forEach((x,qi)=>{
+    const c = document.createElement('div'); c.className = 'qcard';
+    c.innerHTML = `<p class="qt">${qi+1}. ${x.q}</p><div class="opts">${x.o.map((t,k)=>`<button type="button" class="opt" data-k="${k}">${t}</button>`).join('')}</div><p class="fb" hidden></p>`;
+    c.querySelectorAll('.opt').forEach(b=>b.addEventListener('click',()=>{
+      const k = +b.dataset.k, ok = k===x.a;
+      c.querySelectorAll('.opt').forEach(o=>{ o.disabled = true; if(+o.dataset.k===x.a) o.classList.add('right'); });
+      if(!ok) b.classList.add('wrong');
+      const fb = c.querySelector('.fb'); fb.hidden = false; fb.className = 'fb ' + (ok?'ok':'no');
+      fb.textContent = (ok?'¡Correcto! ':'No es correcto. ') + x.e;
+      if(ok) score++;
+      $('score').textContent = `Puntaje: ${score} de ${QZ.length}`;
+    }));
+    box.appendChild(c);
+  });
+}
+$('qReset').addEventListener('click', renderQuiz);
+renderQuiz();
+
+
+/* ===================== LABORATORIOS DE LOS DEMÁS TEMAS ===================== */
+const num = id => +$(id).value;
+const f6 = v => nf6.format(v);
+const pct = v => d4(v*100) + ' %';
+function segVal(id){ const b = document.querySelector('#'+id+' button[aria-pressed="true"]'); return b ? b.dataset.v : null; }
+function segOn(id, cb){ document.querySelectorAll('#'+id+' button').forEach(b=>b.addEventListener('click',()=>{ if(b.disabled) return; setSeg(id, b.dataset.v); cb(); })); }
+function resCells(arr){ return arr.map(([k,v,g])=>`<div class="${g?'goal':''}"><p class="k">${k}</p><p class="v">${v}</p></div>`).join(''); }
+function stepsHtml(st){ return st.map((s,k)=>`<div class="step"><span class="n">${k+1}.</span><div><p class="t">${s.t}</p><p class="m">${s.m}</p></div></div>`).join(''); }
+function fail(pre, msg, extra){ $(pre+'Err').textContent = msg; $(pre+'Err').hidden = false; $(pre+'Res').innerHTML = ''; $(pre+'Steps').innerHTML = ''; (extra||[]).forEach(id=>{ $(id).innerHTML = ''; }); }
+function okk(pre){ $(pre+'Err').hidden = true; }
+function rowsLimited(rows, lim){ return rows.length > lim ? {rows: rows.slice(0, lim), cut: rows.length - lim} : {rows, cut: 0}; }
+
+/* ---------- 5 · Descuento simple ---------- */
+const D0 = {M:5000, rate:18, t:90, u:'dias', tipo:'comercial'};
+function loadDesc(p){ $('dM').value = p.M; $('dR').value = p.rate; $('dT').value = p.t; $('dU').value = p.u; setSeg('segDesc', p.tipo); runDesc(); }
+function runDesc(){
+  const M = num('dM'), rate = num('dR'), t = num('dT'), u = $('dU').value, tipo = segVal('segDesc');
+  $('dRlab').textContent = tipo === 'comercial' ? 'Tasa de descuento anual d (%)' : 'Tasa de interés anual i (%)';
+  if(!(M > 0) || !(rate > 0) || !(t > 0)) return fail('d', 'Ingresa valores mayores que 0 en todos los campos.', ['dCmp']);
+  const r = rate/100, n = t*UF[u];
+  const Dc = M*r*n, Cc = M - Dc, Cr = M/(1 + r*n), Dr = M - Cr;
+  if(tipo === 'comercial' && Cc <= 0) return fail('d', 'Con esos datos el descuento comercial es igual o mayor que el documento. Baja la tasa o el tiempo.', ['dCmp']);
+  okk('d');
+  const st = [];
+  st.push({t:'Pasamos la tasa a decimal', m:`${tipo==='comercial'?'d':'i'} = ${d4(rate)} % ÷ 100 = <b>${f6(r)}</b>`});
+  st.push(u === 'anios'
+    ? {t:'El tiempo ya está en años, igual que la tasa', m:`t = <b>${d4(n)}</b> años`}
+    : {t:'Convertimos el tiempo a años (año comercial de 360 días)', m:`t = ${d4(t)} ${UNAME[u][1]} ÷ ${u==='meses'?12:360} = <b>${d4(n)}</b> años`});
+  let res;
+  if(tipo === 'comercial'){
+    const ie = r/(1 - r*n);
+    st.push({t:'Descuento comercial: D = M · d · t', m:`D = ${money(M)} × ${f6(r)} × ${d4(n)} = <b>${money(Dc)}</b>`});
+    st.push({t:'Valor efectivo (lo que se recibe hoy): C = M − D', m:`C = ${money(M)} − ${money(Dc)} = <b>${money(Cc)}</b>`});
+    st.push({t:'Tasa de interés simple que realmente se paga: i = d ÷ (1 − d · t)', m:`i = ${f6(r)} ÷ (1 − ${f6(r)} × ${d4(n)}) = <b>${pct(ie)} anual</b>`});
+    res = [['Valor nominal M', money(M)], ['Descuento D', money(Dc), 1], ['Valor efectivo C', money(Cc), 1], ['Tasa de interés real', pct(ie)]];
+  } else {
+    st.push({t:'Descuento racional: traemos M al presente con interés simple, C = M ÷ (1 + i · t)', m:`C = ${money(M)} ÷ (1 + ${f6(r)} × ${d4(n)}) = ${money(M)} ÷ ${f6(1+r*n)} = <b>${money(Cr)}</b>`});
+    st.push({t:'El descuento es la diferencia: D = M − C', m:`D = ${money(M)} − ${money(Cr)} = <b>${money(Dr)}</b>`});
+    st.push({t:'Comprobación: si C gana interés simple hasta el vencimiento, vuelve a ser M', m:`${money(Cr)} × (1 + ${f6(r)} × ${d4(n)}) = <b>${money(Cr*(1+r*n))}</b>`});
+    res = [['Valor nominal M', money(M)], ['Descuento D', money(Dr), 1], ['Valor efectivo C', money(Cr), 1]];
+  }
+  $('dRes').innerHTML = resCells(res);
+  $('dSteps').innerHTML = stepsHtml(st);
+  $('dCmp').innerHTML = `<table><thead><tr><th>Con los mismos datos</th><th class="num">Descuento</th><th class="num">Valor efectivo</th></tr></thead><tbody>
+    <tr${tipo==='comercial'?' class="hl"':''}><td>Descuento comercial</td><td class="num">${money(Dc)}</td><td class="num">${Cc>0?money(Cc):'—'}</td></tr>
+    <tr${tipo==='racional'?' class="hl"':''}><td>Descuento racional</td><td class="num">${money(Dr)}</td><td class="num">${money(Cr)}</td></tr></tbody></table>
+    <p class="note" style="padding:0 14px 12px">El descuento comercial siempre es mayor, porque se calcula sobre el valor nominal y no sobre lo que realmente se entrega.</p>`;
+}
+segOn('segDesc', runDesc);
+['dM','dR','dT','dU'].forEach(id=>$(id).addEventListener('input', runDesc));
+$('dReset').addEventListener('click', ()=>loadDesc(D0));
+loadDesc(D0);
+
+/* ---------- 6 · Diagrama de tiempo y ecuaciones de valor ---------- */
+const EV0 = {mode:'simple', rate:15, m:12, k:6, ff:6, rows:[{tipo:'deuda',monto:2000,mes:3},{tipo:'deuda',monto:3000,mes:8}]};
+let evRows = [];
+function evRender(){
+  $('evRows').innerHTML = evRows.map((r,k)=>`<tr data-k="${k}">
+    <td><select data-f="tipo" aria-label="Tipo"><option value="deuda"${r.tipo==='deuda'?' selected':''}>Deuda</option><option value="pago"${r.tipo==='pago'?' selected':''}>Pago</option></select></td>
+    <td><input type="number" data-f="monto" min="0" step="any" value="${r.monto}" aria-label="Monto"></td>
+    <td style="width:64px"><input type="number" data-f="mes" min="0" step="any" value="${r.mes}" aria-label="Mes"></td>
+    <td style="width:38px"><button type="button" class="xbtn" data-del="${k}" aria-label="Quitar fila">×</button></td></tr>`).join('');
+}
+function mv(V, from, to, mode, r, m){
+  const y = (to - from)/12;
+  if(mode === 'simple') return y >= 0 ? V*(1 + r*y) : V/(1 + r*(-y));
+  return V*Math.pow(1 + r/m, m*y);
+}
+function mvTxt(V, from, to, mode, r, m){
+  const dm = to - from;
+  if(dm === 0) return `${V} (ya está en la fecha focal)`;
+  if(mode === 'simple') return dm > 0 ? `${V} × (1 + ${f6(r)} × ${d4(dm)}/12)` : `${V} ÷ (1 + ${f6(r)} × ${d4(-dm)}/12)`;
+  return `${V} × (1 + ${f6(r/m)})<sup>${d4(m*dm/12)}</sup>`;
+}
+function solveEv(mode, r, m, k, ff, rows){
+  let sD = 0, sP = 0;
+  rows.forEach(x=>{ const v = mv(x.monto, x.mes, ff, mode, r, m); if(x.tipo === 'deuda') sD += v; else sP += v; });
+  const fx = mv(1, k, ff, mode, r, m);
+  return {sD, sP, fx, X:(sD - sP)/fx};
+}
+function timeline(rows, k, ff, X){
+  const maxM = Math.max(k, ff, ...rows.map(x=>x.mes), 1);
+  const W = 720, H = 236, L = 56, R = 70, Y0 = 122;
+  const x = mm => (L + (W-L-R)*mm/maxM).toFixed(1);
+  const txt = (xx, yy, s, col, w) => `<text x="${xx}" y="${yy}" text-anchor="middle" style="fill:${col};font:${w||400} 12px var(--f-num)">${s}</text>`;
+  const arrow = (xx, y1, y2, col) => { const dir = y2 > y1 ? 1 : -1; return `<line x1="${xx}" y1="${y1}" x2="${xx}" y2="${y2}" style="stroke:${col}" stroke-width="2.5"/><path d="M${xx-5} ${y2-7*dir} L${xx} ${y2} L${+xx+5} ${y2-7*dir}" style="stroke:${col};fill:none" stroke-width="2.5"/>`; };
+  let s = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Diagrama de tiempo con deudas arriba y pagos abajo">`;
+  s += `<line x1="${x(ff)}" y1="24" x2="${x(ff)}" y2="${H-6}" style="stroke:var(--warm)" stroke-dasharray="5 4"/>` + txt(x(ff), 16, 'FF (mes ' + d4(ff) + ')', 'var(--warm)', 700);
+  s += `<line x1="${L-10}" y1="${Y0}" x2="${W-R+10}" y2="${Y0}" style="stroke:var(--ink)" stroke-width="2"/>`;
+  const stepT = maxM <= 24 ? 1 : Math.ceil(maxM/24);
+  for(let mm = 0; mm <= maxM + 1e-9; mm += stepT){ s += `<line x1="${x(mm)}" y1="${Y0-5}" x2="${x(mm)}" y2="${Y0+5}" style="stroke:var(--ink)"/>` + txt(x(mm), Y0+19, Math.round(mm), 'var(--muted)'); }
+  s += `<text x="${W-R+16}" y="${Y0+4}" style="fill:var(--muted);font:400 12px var(--f-num)">meses</text>`;
+  const up = {}, down = {};
+  rows.forEach(r=>{
+    if(!(r.monto > 0)) return;
+    if(r.tipo === 'deuda'){ const n = up[r.mes] = (up[r.mes]||0) + 1; s += arrow(x(r.mes), Y0-8, Y0-52, 'var(--accent)') + txt(x(r.mes), Y0-60-(n-1)*15, money(r.monto), 'var(--accent)', 700); }
+    else { const n = down[r.mes] = (down[r.mes]||0) + 1; s += arrow(x(r.mes), Y0+28, Y0+66, 'var(--muted)') + txt(x(r.mes), Y0+82+(n-1)*15, money(r.monto), 'var(--muted)', 700); }
+  });
+  const n = down[k] = (down[k]||0) + 1;
+  s += arrow(x(k), Y0+28, Y0+66, 'var(--warm)') + txt(x(k), Y0+82+(n-1)*15, 'X = ' + money(X), 'var(--warm)', 700);
+  return s + '</svg>';
+}
+function loadEv(p){
+  setSeg('segEvMode', p.mode); $('evR').value = p.rate; $('evM').value = String(p.m); $('evK').value = p.k; $('evFF').value = p.ff;
+  evRows = p.rows.map(r=>Object.assign({}, r)); evRender(); runEv();
+}
+function runEv(){
+  const mode = segVal('segEvMode'), rate = num('evR'), m = num('evM'), k = num('evK'), ff = num('evFF');
+  $('fEvM').hidden = mode !== 'compuesto';
+  $('evRlab').textContent = mode === 'compuesto' ? 'Tasa anual nominal (%)' : 'Tasa de interés simple anual (%)';
+  const ex = ['evTL'];
+  $('evNote').textContent = '';
+  if(!(rate > 0)) return fail('ev', 'La tasa debe ser mayor que 0.', ex);
+  if(!evRows.some(x=>x.tipo === 'deuda' && x.monto > 0)) return fail('ev', 'Agrega al menos una deuda con monto mayor que 0.', ex);
+  if(evRows.some(x=>!(x.monto >= 0) || !(x.mes >= 0)) || !(k >= 0) || !(ff >= 0)) return fail('ev', 'Los montos y los meses no pueden ser negativos.', ex);
+  const r = rate/100, o = solveEv(mode, r, m, k, ff, evRows);
+  if(!(o.X > 0)) return fail('ev', 'Con esos datos los pagos ya acordados cubren las deudas: no queda nada por pagar.', ex);
+  okk('ev');
+  const st = [];
+  st.push({t:'Dibujamos el diagrama de tiempo y fijamos la fecha focal', m:`Fecha focal: <b>mes ${d4(ff)}</b> · pago desconocido X en el mes ${d4(k)}`});
+  st.push({t:'Pasamos la tasa a decimal', m:`i = ${d4(rate)} % ÷ 100 = <b>${f6(r)}</b>` + (mode === 'compuesto' ? ` &nbsp;→&nbsp; por período ${MNAME[m]}: ${f6(r)} ÷ ${m} = <b>${f6(r/m)}</b>` : ' anual (el tiempo va en meses ÷ 12)')});
+  evRows.forEach(x=>{
+    if(!(x.monto > 0)) return;
+    const v = mv(x.monto, x.mes, ff, mode, r, m), dir = x.mes < ff ? 'se lleva al futuro' : (x.mes > ff ? 'se trae al presente' : 'ya está');
+    st.push({t:`${x.tipo === 'deuda' ? 'Deuda' : 'Pago acordado'} de ${money(x.monto)} del mes ${d4(x.mes)}: ${dir} ${x.mes === ff ? 'en la fecha focal' : 'hasta el mes ' + d4(ff)}`, m:`${mvTxt(money(x.monto), x.mes, ff, mode, r, m)} = <b>${money(v)}</b>`});
+  });
+  st.push({t:`El pago X del mes ${d4(k)} también se lleva a la fecha focal`, m: k === ff ? 'X ya está en la fecha focal → <b>X × 1</b>' : `${mvTxt('X', k, ff, mode, r, m)} = <b>X × ${f6(o.fx)}</b>`});
+  st.push({t:'Planteamos la ecuación de valor: lo que se debe = lo que se paga, todo en la fecha focal', m:`${money(o.sD)} = ${o.sP > 0 ? money(o.sP) + ' + ' : ''}X × ${f6(o.fx)}`});
+  st.push({t:'Despejamos X', m:`X = ${o.sP > 0 ? `(${money(o.sD)} − ${money(o.sP)})` : money(o.sD)} ÷ ${f6(o.fx)} = <b>${money(o.X)}</b>`});
+  $('evRes').innerHTML = resCells([['Deudas en la FF', money(o.sD)], ['Pagos acordados en la FF', money(o.sP)], ['Pago X (mes ' + d4(k) + ')', money(o.X), 1]]);
+  $('evSteps').innerHTML = stepsHtml(st);
+  $('evTL').innerHTML = timeline(evRows, k, ff, o.X);
+  const alt = ff !== 0 ? 0 : Math.max(k, ...evRows.map(x=>x.mes));
+  const oa = solveEv(mode, r, m, k, alt, evRows);
+  $('evNote').innerHTML = mode === 'simple'
+    ? `<b>Prueba de fecha focal:</b> si la fecha focal fuera el mes ${d4(alt)}, X saldría ${money(oa.X)} en lugar de ${money(o.X)}. En interés simple el resultado cambia un poco según la fecha focal; por eso el ejercicio siempre debe decir cuál usar.`
+    : `<b>Prueba de fecha focal:</b> con la fecha focal en el mes ${d4(alt)}, X sigue siendo ${money(oa.X)}. En interés compuesto las ecuaciones de valor son equivalentes en cualquier fecha.`;
+}
+$('evRows').addEventListener('input', e=>{
+  const tr = e.target.closest('tr'); if(!tr) return;
+  const kk = +tr.dataset.k, f = e.target.dataset.f;
+  evRows[kk][f] = f === 'tipo' ? e.target.value : +e.target.value; runEv();
+});
+$('evRows').addEventListener('click', e=>{ const b = e.target.closest('[data-del]'); if(!b) return; evRows.splice(+b.dataset.del, 1); evRender(); runEv(); });
+$('evAdd').addEventListener('click', ()=>{ const last = Math.max(0, ...evRows.map(x=>x.mes)); evRows.push({tipo:'deuda', monto:1000, mes:last + 2}); evRender(); runEv(); });
+['evR','evM','evK','evFF'].forEach(id=>$(id).addEventListener('input', runEv));
+segOn('segEvMode', runEv);
+$('evReset').addEventListener('click', ()=>loadEv(EV0));
+loadEv(EV0);
+
+/* ---------- 7 · Tasas nominal, efectiva y equivalentes ---------- */
+const T0 = {rate:12, from:'12', to:'4'};
+function loadTasas(p){ $('tR').value = p.rate; $('tFrom').value = p.from; $('tTo').value = p.to; runTasas(); }
+function runTasas(){
+  const rate = num('tR'), from = $('tFrom').value, to = $('tTo').value;
+  if(!(rate > 0)) return fail('t', 'La tasa debe ser mayor que 0.', ['tTable']);
+  okk('t');
+  const r = rate/100, st = [];
+  let ie;
+  if(from === 'e'){
+    ie = r;
+    st.push({t:'La tasa de origen ya es efectiva anual', m:`i<sub>e</sub> = ${d4(rate)} % ÷ 100 = <b>${f6(r)}</b>`});
+  } else {
+    const m1 = +from, p = r/m1; ie = Math.pow(1 + p, m1) - 1;
+    st.push({t:`Tasa por período ${MNAME[m1]}: j ÷ m`, m:`${f6(r)} ÷ ${m1} = <b>${f6(p)}</b> (${pct(p)} ${MNAME[m1]})`});
+    st.push({t:'Tasa efectiva anual: i<sub>e</sub> = (1 + j/m)<sup>m</sup> − 1', m:`i<sub>e</sub> = (1 + ${f6(p)})<sup>${m1}</sup> − 1 = ${f6(Math.pow(1+p, m1))} − 1 = <b>${f6(ie)} → ${pct(ie)}</b>`});
+  }
+  const res = [['Tasa de origen', d4(rate) + ' % ' + (from === 'e' ? 'efectiva' : 'cap. ' + MNAME[from])], ['Tasa efectiva anual', pct(ie), to === 'e']];
+  if(to !== 'e'){
+    const m2 = +to, p2 = Math.pow(1 + ie, 1/m2) - 1, j2 = p2*m2;
+    st.push({t:`Tasa por período ${MNAME[m2]} equivalente: (1 + i<sub>e</sub>)<sup>1/m</sup> − 1`, m:`(1 + ${f6(ie)})<sup>1/${m2}</sup> − 1 = <b>${f6(p2)}</b> (${pct(p2)} ${MNAME[m2]})`});
+    st.push({t:'Tasa nominal anual equivalente: j = m × tasa por período', m:`j = ${m2} × ${f6(p2)} = <b>${f6(j2)} → ${pct(j2)} anual capitalizable ${MNAME[m2]}</b>`});
+    st.push({t:'Comprobación: $1 durante un año con la tasa nueva', m:`(1 + ${f6(p2)})<sup>${m2}</sup> = ${f6(Math.pow(1+p2, m2))} → efectiva ${pct(Math.pow(1+p2, m2) - 1)}`});
+    res.push(['Nominal cap. ' + MNAME[m2], pct(j2), 1], ['Tasa por período', pct(p2)]);
+  }
+  $('tRes').innerHTML = resCells(res);
+  $('tSteps').innerHTML = stepsHtml(st);
+  const rowsT = [1, 2, 4, 6, 12, 360].map(m=>{ const p = Math.pow(1 + ie, 1/m) - 1; return `<tr${String(m) === to || (m === 1 && to === 'e') ? ' class="hl"' : ''}><td>${m === 1 ? 'Anual (= efectiva)' : MNAME[m].charAt(0).toUpperCase() + MNAME[m].slice(1)}</td><td class="num">${m}</td><td class="num">${pct(p*m)}</td><td class="num">${pct(p)}</td><td class="num">${pct(ie)}</td></tr>`; }).join('');
+  $('tTable').innerHTML = `<table><thead><tr><th>Capitalización</th><th class="num">m</th><th class="num">Tasa nominal j</th><th class="num">Tasa por período</th><th class="num">Efectiva anual</th></tr></thead><tbody>${rowsT}</tbody></table>`;
+}
+['tR','tFrom','tTo'].forEach(id=>$(id).addEventListener('input', runTasas));
+$('tReset').addEventListener('click', ()=>loadTasas(T0));
+loadTasas(T0);
+
+/* ---------- 8 · Anualidades ---------- */
+const AN0 = {tipo:'vencida', calc:'VP', R:200, V:5000, rate:12, m:12, n:24, k:3};
+function loadAn(p){ setSeg('segAnTipo', p.tipo); setSeg('segAnCalc', p.calc); $('anR').value = p.R; $('anV').value = p.V; $('anTasa').value = p.rate; $('anM').value = String(p.m); $('anN').value = p.n; $('anK').value = p.k; runAn(); }
+function runAn(){
+  const tipo = segVal('segAnTipo');
+  document.querySelectorAll('#segAnCalc button').forEach(b=>{ b.disabled = tipo === 'perpetua' && (b.dataset.v === 'VF' || b.dataset.v === 'RVF'); });
+  let calc = segVal('segAnCalc');
+  if(tipo === 'perpetua' && (calc === 'VF' || calc === 'RVF')){ calc = calc === 'VF' ? 'VP' : 'RVP'; setSeg('segAnCalc', calc); }
+  const R = num('anR'), V = num('anV'), rate = num('anTasa'), m = num('anM'), n = num('anN'), k = num('anK');
+  const needR = calc === 'VP' || calc === 'VF';
+  $('fAnR').hidden = !needR; $('fAnV').hidden = needR;
+  $('anVlab').textContent = calc === 'RVP' ? 'Valor presente conocido VP ($)' : 'Valor futuro o meta VF ($)';
+  $('fAnN').hidden = tipo === 'perpetua'; $('fAnK').hidden = tipo !== 'diferida';
+  const ex = ['anTable']; $('anCap').textContent = '';
+  if(!(rate > 0)) return fail('an', 'La tasa debe ser mayor que 0.', ex);
+  if(needR && !(R > 0)) return fail('an', 'La renta debe ser mayor que 0.', ex);
+  if(!needR && !(V > 0)) return fail('an', 'El valor conocido debe ser mayor que 0.', ex);
+  if(tipo !== 'perpetua' && !(Number.isInteger(n) && n >= 1)) return fail('an', 'El número de pagos debe ser un entero mayor o igual a 1.', ex);
+  if(tipo === 'diferida' && !(Number.isInteger(k) && k >= 0)) return fail('an', 'Los períodos de gracia deben ser un entero mayor o igual a 0.', ex);
+  okk('an');
+  const i = rate/100/m, st = [];
+  const wantP = calc === 'VP' || calc === 'RVP';
+  st.push({t:`Tasa por período (pagos y capitalización ${MNAME[m]})`, m:`i = ${f6(rate/100)} ÷ ${m} = <b>${f6(i)}</b>`});
+  let fP, fF = null;
+  if(tipo === 'perpetua'){
+    fP = 1/i;
+    st.push({t:'Factor de una perpetuidad vencida: 1 ÷ i', m:`1 ÷ ${f6(i)} = <b>${f6(fP)}</b>`});
+  } else {
+    const a = (1 - Math.pow(1+i, -n))/i, s = (Math.pow(1+i, n) - 1)/i;
+    fP = a; fF = s;
+    if(wantP) st.push({t:'Factor de valor presente: a = [1 − (1 + i)<sup>−n</sup>] ÷ i', m:`a = [1 − (1 + ${f6(i)})<sup>−${n}</sup>] ÷ ${f6(i)} = <b>${f6(a)}</b>`});
+    else st.push({t:'Factor de valor futuro: s = [(1 + i)<sup>n</sup> − 1] ÷ i', m:`s = [(1 + ${f6(i)})<sup>${n}</sup> − 1] ÷ ${f6(i)} = <b>${f6(s)}</b>`});
+    if(tipo === 'anticipada'){
+      fP = a*(1+i); fF = s*(1+i);
+      st.push({t:'Como los pagos son al inicio de cada período, el factor se multiplica por (1 + i)', m: wantP ? `${f6(a)} × ${f6(1+i)} = <b>${f6(fP)}</b>` : `${f6(s)} × ${f6(1+i)} = <b>${f6(fF)}</b>`});
+    }
+    if(tipo === 'diferida'){
+      fP = a*Math.pow(1+i, -k);
+      if(wantP) st.push({t:`Hay ${k} períodos de gracia: se descuenta con (1 + i)<sup>−k</sup>`, m:`${f6(a)} × (1 + ${f6(i)})<sup>−${k}</sup> = <b>${f6(fP)}</b>`});
+      else st.push({t:'En la anualidad diferida el valor futuro es igual al de una vencida: la gracia solo afecta al valor presente', m:`factor = s = <b>${f6(s)}</b>`});
+    }
+  }
+  let RR;
+  if(calc === 'VP'){ RR = R; st.push({t:'Valor presente: VP = R × factor', m:`VP = ${money(R)} × ${f6(fP)} = <b>${money(R*fP)}</b>`}); }
+  if(calc === 'VF'){ RR = R; st.push({t:'Valor futuro: VF = R × factor', m:`VF = ${money(R)} × ${f6(fF)} = <b>${money(R*fF)}</b>`}); }
+  if(calc === 'RVP'){ RR = V/fP; st.push({t:'Despejamos la renta: R = VP ÷ factor', m:`R = ${money(V)} ÷ ${f6(fP)} = <b>${money(RR)}</b>`}); }
+  if(calc === 'RVF'){ RR = V/fF; st.push({t:'Despejamos la renta: R = VF ÷ factor', m:`R = ${money(V)} ÷ ${f6(fF)} = <b>${money(RR)}</b>`}); }
+  const VP = RR*fP, VF = fF === null ? null : RR*fF;
+  $('anRes').innerHTML = resCells([
+    ['Renta R', money(RR), calc === 'RVP' || calc === 'RVF'],
+    ['Valor presente VP', money(VP), calc === 'VP'],
+    ['Valor futuro VF', VF === null ? 'No aplica' : money(VF), calc === 'VF'],
+    ['Total de cuotas', tipo === 'perpetua' ? 'Sin fin' : money(RR*n)]]);
+  $('anSteps').innerHTML = stepsHtml(st);
+  const cnt = tipo === 'perpetua' ? 12 : n;
+  const all = [];
+  for(let t = 1; t <= cnt; t++){
+    const per = tipo === 'anticipada' ? t - 1 : (tipo === 'diferida' ? k + t : t);
+    const fac = Math.pow(1+i, -per);
+    all.push({t, per, fac, pv: RR*fac});
+  }
+  const lim = rowsLimited(all, 120);
+  const sum = all.reduce((acc, x)=>acc + x.pv, 0);
+  $('anCap').textContent = tipo === 'perpetua'
+    ? 'Comprobación: cada pago traído al período 0. Se muestran los primeros 12; la suma de infinitos pagos da el VP.'
+    : 'Comprobación: cada cuota traída al período 0 con (1 + i)^−t. La suma de la última columna da el VP.';
+  $('anTable').innerHTML = `<table><thead><tr><th>Cuota</th><th class="num">Se paga en el período</th><th class="num">Pago</th><th class="num">(1 + i)<sup>−t</sup></th><th class="num">Valor hoy</th></tr></thead><tbody>`
+    + lim.rows.map(x=>`<tr><td>${x.t}</td><td class="num">${x.per}</td><td class="num">${money(RR)}</td><td class="num">${f6(x.fac)}</td><td class="num">${money(x.pv)}</td></tr>`).join('')
+    + (lim.cut ? `<tr><td colspan="5" style="text-align:center">… ${lim.cut} cuotas más …</td></tr>` : '')
+    + (tipo === 'perpetua' ? '' : `<tr class="tot"><td colspan="4">Suma = valor presente</td><td class="num">${money(sum)}</td></tr>`)
+    + '</tbody></table>';
+}
+segOn('segAnTipo', runAn); segOn('segAnCalc', runAn);
+['anR','anV','anTasa','anM','anN','anK'].forEach(id=>$(id).addEventListener('input', runAn));
+$('anReset').addEventListener('click', ()=>loadAn(AN0));
+loadAn(AN0);
+
+/* ---------- 9 · Gradientes ---------- */
+const GR0 = {tipo:'aritmetico', plazo:'finito', A:500, G:50, rate:18, m:12, n:12};
+let grTipoPrev = 'aritmetico';
+function loadGr(p){ setSeg('segGrTipo', p.tipo); setSeg('segGrPlazo', p.plazo); grTipoPrev = p.tipo; $('grA').value = p.A; $('grG').value = p.G; $('grTasa').value = p.rate; $('grM').value = String(p.m); $('grN').value = p.n; runGr(); }
+function runGr(){
+  const tipo = segVal('segGrTipo'), plazo = segVal('segGrPlazo');
+  if(tipo !== grTipoPrev){ $('grG').value = tipo === 'aritmetico' ? 50 : 3; grTipoPrev = tipo; }
+  const A = num('grA'), G = num('grG'), rate = num('grTasa'), m = num('grM'), n = num('grN');
+  const arit = tipo === 'aritmetico', inf = plazo === 'infinito';
+  $('grGlab').textContent = arit ? 'Variación G en $ por período (negativa si decrece)' : 'Crecimiento g en % por período (negativo si decrece)';
+  $('fGrN').hidden = inf;
+  const ex = ['grTable']; $('grCap').textContent = '';
+  if(!(A > 0)) return fail('gr', 'El primer pago debe ser mayor que 0.', ex);
+  if(!(rate > 0)) return fail('gr', 'La tasa debe ser mayor que 0.', ex);
+  if(!inf && !(Number.isInteger(n) && n >= 1)) return fail('gr', 'El número de pagos debe ser un entero mayor o igual a 1.', ex);
+  const i = rate/100/m, g = G/100;
+  if(arit && !inf && A + (n-1)*G <= 0) return fail('gr', 'Con esa disminución el último pago sería cero o negativo. Reduce G o el número de pagos.', ex);
+  if(arit && inf && G < 0) return fail('gr', 'Un gradiente aritmético infinito no puede ser decreciente: los pagos terminarían siendo negativos.', ex);
+  if(!arit && g <= -1) return fail('gr', 'El decrecimiento no puede ser de 100 % o más.', ex);
+  if(!arit && inf && !(g < i)) return fail('gr', `Para un gradiente geométrico infinito, g debe ser menor que la tasa por período (${pct(i)}).`, ex);
+  okk('gr');
+  const st = [];
+  st.push({t:`Tasa por período (${MNAME[m]})`, m:`i = ${f6(rate/100)} ÷ ${m} = <b>${f6(i)}</b>`});
+  let VP, VF = null;
+  if(arit && !inf){
+    const v = Math.pow(1+i, -n), a = (1 - v)/i, s = (Math.pow(1+i, n) - 1)/i;
+    const VPA = A*a, VPG = (G/i)*(a - n*v);
+    VP = VPA + VPG; VF = A*s + (G/i)*(s - n);
+    st.push({t:'Factor de anualidad: a = [1 − (1 + i)<sup>−n</sup>] ÷ i', m:`a = [1 − (1 + ${f6(i)})<sup>−${n}</sup>] ÷ ${f6(i)} = <b>${f6(a)}</b> &nbsp; con (1 + i)<sup>−n</sup> = ${f6(v)}`});
+    st.push({t:'Parte de la serie base (como una anualidad de A)', m:`VP<sub>A</sub> = ${money(A)} × ${f6(a)} = <b>${money(VPA)}</b>`});
+    st.push({t:'Parte del gradiente: (G ÷ i) × [a − n·(1 + i)<sup>−n</sup>]', m:`VP<sub>G</sub> = (${money(G)} ÷ ${f6(i)}) × [${f6(a)} − ${n} × ${f6(v)}] = <b>${money(VPG)}</b>`});
+    st.push({t:'Valor presente total', m:`VP = ${money(VPA)} ${VPG < 0 ? '−' : '+'} ${money(Math.abs(VPG))} = <b>${money(VP)}</b>`});
+    st.push({t:'Valor futuro: A·s + (G ÷ i)·(s − n), con s = [(1 + i)<sup>n</sup> − 1] ÷ i', m:`s = ${f6(s)} → VF = ${money(A)} × ${f6(s)} + (${money(G)} ÷ ${f6(i)}) × (${f6(s)} − ${n}) = <b>${money(VF)}</b>`});
+  } else if(arit && inf){
+    VP = A/i + G/(i*i);
+    st.push({t:'Gradiente aritmético infinito: VP = A ÷ i + G ÷ i²', m:`VP = ${money(A)} ÷ ${f6(i)} + ${money(G)} ÷ ${f6(i)}² = ${money(A/i)} + ${money(G/(i*i))} = <b>${money(VP)}</b>`});
+  } else if(!inf){
+    st.push({t:'Pasamos el crecimiento a decimal', m:`g = ${d4(G)} % ÷ 100 = <b>${f6(g)}</b>`});
+    if(Math.abs(i - g) < 1e-12){
+      VP = n*A/(1+i); VF = n*A*Math.pow(1+i, n-1);
+      st.push({t:'Como g = i, se usa el caso especial: VP = n · A ÷ (1 + i)', m:`VP = ${n} × ${money(A)} ÷ ${f6(1+i)} = <b>${money(VP)}</b>`});
+      st.push({t:'Valor futuro: VF = n · A · (1 + i)<sup>n−1</sup>', m:`VF = ${n} × ${money(A)} × ${f6(Math.pow(1+i, n-1))} = <b>${money(VF)}</b>`});
+    } else {
+      const q = Math.pow((1+g)/(1+i), n);
+      VP = A*(1 - q)/(i - g); VF = A*(Math.pow(1+i, n) - Math.pow(1+g, n))/(i - g);
+      st.push({t:'Valor presente: A · [1 − ((1 + g) ÷ (1 + i))<sup>n</sup>] ÷ (i − g)', m:`VP = ${money(A)} × [1 − (${f6(1+g)} ÷ ${f6(1+i)})<sup>${n}</sup>] ÷ (${f6(i)} − ${f6(g)}) = ${money(A)} × ${f6(1-q)} ÷ ${f6(i-g)} = <b>${money(VP)}</b>`});
+      st.push({t:'Valor futuro: A · [(1 + i)<sup>n</sup> − (1 + g)<sup>n</sup>] ÷ (i − g)', m:`VF = ${money(A)} × [${f6(Math.pow(1+i, n))} − ${f6(Math.pow(1+g, n))}] ÷ ${f6(i-g)} = <b>${money(VF)}</b>`});
+    }
+  } else {
+    VP = A/(i - g);
+    st.push({t:'Pasamos el crecimiento a decimal', m:`g = ${d4(G)} % ÷ 100 = <b>${f6(g)}</b>`});
+    st.push({t:'Gradiente geométrico infinito: VP = A ÷ (i − g)', m:`VP = ${money(A)} ÷ (${f6(i)} − ${f6(g)}) = <b>${money(VP)}</b>`});
+  }
+  const pay = k => arit ? A + (k-1)*G : A*Math.pow(1+g, k-1);
+  const cnt = inf ? 24 : n;
+  const all = []; let sum = 0, tot = 0;
+  for(let k = 1; k <= cnt; k++){ const p = pay(k), fac = Math.pow(1+i, -k); all.push({k, p, fac, pv: p*fac}); sum += p*fac; tot += p; }
+  $('grRes').innerHTML = resCells([
+    ['Primer pago', money(A)],
+    ['Último pago', inf ? 'Sin fin' : money(pay(n))],
+    ['Valor presente VP', money(VP), 1],
+    ['Valor futuro VF', VF === null ? 'No aplica' : money(VF), VF !== null],
+    ['Total de pagos', inf ? 'Sin fin' : money(tot)]]);
+  $('grSteps').innerHTML = stepsHtml(st);
+  const lim = rowsLimited(all, 120);
+  $('grCap').textContent = inf
+    ? 'Se muestran los primeros 24 pagos y su valor hoy; la suma de todos (infinitos) da el VP.'
+    : 'Comprobación: cada pago traído al período 0. La suma de la última columna coincide con el VP de la fórmula.';
+  $('grTable').innerHTML = `<table><thead><tr><th>Pago k</th><th class="num">Valor del pago</th><th class="num">(1 + i)<sup>−k</sup></th><th class="num">Valor hoy</th></tr></thead><tbody>`
+    + lim.rows.map(x=>`<tr><td>${x.k}</td><td class="num">${money(x.p)}</td><td class="num">${f6(x.fac)}</td><td class="num">${money(x.pv)}</td></tr>`).join('')
+    + (lim.cut ? `<tr><td colspan="4" style="text-align:center">… ${lim.cut} pagos más …</td></tr>` : '')
+    + (inf ? '' : `<tr class="tot"><td colspan="3">Suma = valor presente</td><td class="num">${money(sum)}</td></tr>`)
+    + '</tbody></table>';
+}
+segOn('segGrTipo', runGr); segOn('segGrPlazo', runGr);
+['grA','grG','grTasa','grM','grN'].forEach(id=>$(id).addEventListener('input', runGr));
+$('grReset').addEventListener('click', ()=>loadGr(GR0));
+loadGr(GR0);
+
+/* exponer el motor para pruebas */
+window.__interes = {solve, schedule};
+})();
+</script>
+</body></html>
